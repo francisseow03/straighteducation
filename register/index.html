@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="only light">
+  <meta name="robots" content="noindex">
+  <title>在线报名 Online Registration · 达成教育 Straight Education</title>
+  <link rel="icon" href="../assets/favicon.png">
+  <link rel="stylesheet" href="reg.css?v=1">
+</head>
+<body>
+  <header class="top">
+    <a href="../" class="brand"><img src="../assets/logo-cn-light.png" alt="达成教育 Straight Education" height="34"></a>
+    <span class="top-tag">在线报名 Registration</span>
+  </header>
+
+  <main class="page">
+    <!-- 1. choose a camp -->
+    <section id="pick" hidden>
+      <div class="intro">
+        <h1>选择营地 <small>Choose a camp</small></h1>
+        <p>选好营地后填写报名表，约 10 分钟。可以中途离开，已填内容会保存在本手机。<br><span class="en">About 10 minutes. Your answers are saved on this phone if you leave.</span></p>
+      </div>
+      <label class="search"><span class="sr">搜索 Search</span>
+        <input id="q" type="search" placeholder="搜索营地或城市 Search camp or city" autocomplete="off"></label>
+      <ul id="camps" class="camps" aria-live="polite"><li class="muted">正在加载… Loading…</li></ul>
+    </section>
+
+    <!-- 2. the form -->
+    <section id="fill" hidden>
+      <div class="card camp-head">
+        <p class="eyebrow">报名营地 Camp</p>
+        <h1 id="campTitle"></h1>
+        <p id="campMeta" class="muted"></p>
+        <button type="button" class="link" id="changeCamp">更换营地 Change camp</button>
+      </div>
+      <p class="note">带 <span class="req">*</span> 为必填。请按护照信息填写。<span class="en">Fields with * are required. Use passport details.</span></p>
+      <form id="form" novalidate></form>
+      <div class="card consent">
+        <label class="check"><input type="checkbox" id="agree">
+          <span>我确认以上信息真实准确，并同意达成教育为办理报名、签证及入营手续，将这些资料（含护照信息）提供给所报学校/营地。<br>
+          <span class="en">I confirm the information is true, and I agree that Straight Education may share it (including passport details) with the chosen school or camp to process registration, visa and arrival.</span></span></label>
+        <p class="err" id="agreeErr" role="alert"></p>
+      </div>
+      <div class="submit-bar">
+        <p id="saved" class="muted small" aria-live="polite"></p>
+        <button type="button" class="btn" id="submit">提交报名 Submit</button>
+        <div class="progress" id="progress" hidden><span></span></div>
+        <p class="err" id="submitErr" role="alert"></p>
+      </div>
+    </section>
+
+    <!-- 3. done -->
+    <section id="done" hidden>
+      <div class="card done">
+        <div class="tick" aria-hidden="true">✓</div>
+        <h1>提交成功 <small>Submitted</small></h1>
+        <p>报名编号 Reference</p>
+        <p class="ref" id="ref"></p>
+        <p>请截图保存此页面，并把报名编号发给您的达成教育顾问。我们审核后会通过微信联系您。<br>
+          <span class="en">Please take a screenshot and send the reference number to your Straight Education adviser. We will contact you on WeChat after review.</span></p>
+        <button type="button" class="btn ghost" id="another">再报一位孩子 Register another child</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">达成教育 Straight Education · STRAIGHT EDUCATION SERVICES (202603229335)</footer>
+
+  <script src="config.js?v=1"></script>
+  <script src="form.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>

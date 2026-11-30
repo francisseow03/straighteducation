@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <meta name="robots" content="noindex, nofollow">
+  <title>报名审核 Registrations · Straight Education</title>
+  <link rel="icon" href="../assets/favicon.png">
+  <link rel="stylesheet" href="reg.css?v=1">
+  <link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body class="admin">
+  <header class="top">
+    <a href="../" class="brand"><img src="../assets/logo-cn-light.png" alt="达成教育 Straight Education" height="34"></a>
+    <nav class="tabs" id="tabs" hidden>
+      <button type="button" data-tab="list" class="on">报名 Registrations</button>
+      <button type="button" data-tab="qr">二维码 QR codes</button>
+      <button type="button" id="logout" class="link">退出 Log out</button>
+    </nav>
+  </header>
+
+  <main class="apage">
+    <section id="login" class="card login" hidden>
+      <h1>报名审核 <small>Registrations</small></h1>
+      <p class="muted">使用网站后台的同一个密码。<span class="en">Use the same passcode as the website admin.</span></p>
+      <form id="loginForm">
+        <label class="lab" for="pin"><span class="lab-zh">密码 Passcode</span></label>
+        <div class="field"><input id="pin" type="password" autocomplete="current-password" required></div>
+        <p class="err" id="loginErr" role="alert"></p>
+        <button class="btn" type="submit">登录 Log in</button>
+      </form>
+    </section>
+
+    <section id="list" hidden>
+      <div class="toolbar">
+        <div class="filters" role="group" aria-label="Status">
+          <button type="button" data-status="pending" class="on">待审核 Pending <b id="nPending">0</b></button>
+          <button type="button" data-status="approved">已通过 Approved <b id="nApproved">0</b></button>
+          <button type="button" data-status="rejected">未通过 Rejected <b id="nRejected">0</b></button>
+          <button type="button" data-status="all">全部 All</button>
+        </div>
+        <input id="aq" type="search" placeholder="搜索姓名 / 编号 / 营地 Search">
+        <button type="button" class="link" id="refresh">刷新 Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table class="rows">
+          <thead><tr><th>提交时间 Date</th><th>学生 Student</th><th>营地 Camp</th><th>编号 Ref</th><th>状态 Status</th></tr></thead>
+          <tbody id="rows"><tr><td colspan="5" class="muted">正在加载… Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="detail" hidden>
+      <button type="button" class="link" id="back">‹ 返回列表 Back to list</button>
+      <div class="card dhead">
+        <div>
+          <p class="eyebrow" id="dRef"></p>
+          <h1 id="dName"></h1>
+          <p class="muted" id="dCamp"></p>
+        </div>
+        <span class="chip" id="dStatus"></span>
+      </div>
+      <div class="actions card">
+        <div class="btnrow">
+          <button type="button" class="btn sm ok" data-set="approved">通过 Approve</button>
+          <button type="button" class="btn sm no" data-set="rejected">不通过 Reject</button>
+          <button type="button" class="btn sm ghost" data-set="pending">设为待审核 Mark pending</button>
+        </div>
+        <div class="btnrow">
+          <button type="button" class="btn sm" id="dlWord">下载 Word 报名表 Download Word</button>
+          <button type="button" class="btn sm" id="dlPdf">打印 / 存为 PDF Print or save PDF</button>
+          <button type="button" class="btn sm ghost" id="editBtn">修改资料 Edit answers</button>
+        </div>
+        <p class="muted small" id="actMsg" aria-live="polite"></p>
+        <label class="lab" for="note"><span class="lab-zh">内部备注 Staff note</span><span class="lab-en">家长看不到 Parents can't see this</span></label>
+        <div class="field"><textarea id="note" rows="2"></textarea></div>
+        <button type="button" class="link" id="saveNote">保存备注 Save note</button>
+      </div>
+      <div id="answers"></div>
+      <div id="editWrap" hidden>
+        <form id="editForm" novalidate></form>
+        <div class="btnrow"><button type="button" class="btn sm" id="saveEdit">保存修改 Save changes</button>
+          <button type="button" class="btn sm ghost" id="cancelEdit">取消 Cancel</button></div>
+      </div>
+      <p><button type="button" class="link danger" id="delBtn">删除这份报名（含照片）Delete this registration and its photos</button></p>
+    </section>
+
+    <section id="qr" hidden>
+      <div class="card">
+        <h2>报名二维码 Registration QR codes</h2>
+        <p class="muted">家长用微信扫码即可打开报名页。选“全部营地”时，家长先选营地；选某个营地时，直接打开该营地的表格。<br>
+          <span class="en">Parents scan with WeChat. "All camps" lets them choose; a single camp opens that camp's form directly.</span></p>
+        <label class="lab" for="qrCamp"><span class="lab-zh">营地 Camp</span></label>
+        <div class="field"><select id="qrCamp"><option value="">全部营地 All camps</option></select></div>
+        <div class="qrbox"><canvas id="qrCanvas" width="900" height="1080"></canvas></div>
+        <p class="small"><a id="qrLink" target="_blank" rel="noopener"></a></p>
+        <div class="btnrow">
+          <button type="button" class="btn sm" id="qrDownload">下载二维码图片 Download PNG</button>
+          <button type="button" class="btn sm ghost" id="qrCopy">复制链接 Copy link</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="print" aria-hidden="true"></div>
+  </main>
+
+  <script src="vendor/jszip.min.js"></script>
+  <script src="vendor/docx-preview.min.js"></script>
+  <script src="vendor/qrcode.js"></script>
+  <script src="config.js?v=1"></script>
+  <script src="form.js?v=1"></script>
+  <script src="fill.js?v=1"></script>
+  <script src="admin.js?v=1"></script>
+</body>
+</html>

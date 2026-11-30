@@ -1,0 +1,64 @@
+.admin .page, .apage { max-width: 1040px; margin: 0 auto; padding: 16px 16px 60px; }
+.tabs { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.tabs button:not(.link) { font: inherit; font-size: 14px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--ink-14); background: transparent; color: var(--ink); cursor: pointer; }
+.tabs button.on { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+.login { max-width: 420px; margin: 40px auto; }
+.login .btn { margin-top: 12px; }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.filters button { font: inherit; font-size: 13.5px; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--ink-14); background: var(--card); cursor: pointer; color: var(--ink); }
+.filters button.on { background: var(--ink); color: var(--cream); }
+.filters b { font-weight: 600; margin-left: 2px; }
+#aq { flex: 1 1 220px; font: inherit; padding: 8px 12px; border: 1px solid var(--ink-14); border-radius: 10px; background: #fff; }
+.table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--ink-14); border-radius: 14px; }
+.rows { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.rows th { text-align: left; font-weight: 600; font-size: 12.5px; color: var(--ink-60); padding: 10px 12px; border-bottom: 1px solid var(--ink-14); white-space: nowrap; }
+.rows td { padding: 11px 12px; border-bottom: 1px solid var(--ink-14); vertical-align: top; }
+.rows tr:last-child td { border-bottom: 0; }
+.rows tbody tr[data-id] { cursor: pointer; }
+.rows tbody tr[data-id]:hover { background: var(--sand); }
+.rows .sub { display: block; font-size: 12.5px; color: var(--ink-60); }
+.mono { font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+
+.chip { display: inline-block; font-size: 12.5px; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.chip.pending { background: #F6E7C6; color: #7A5410; }
+.chip.approved { background: var(--jade-mist); color: var(--jade); }
+.chip.rejected { background: #F6D9D2; color: #8E2F1E; }
+
+.dhead { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.dhead h1 { margin: 2px 0; font-size: 22px; }
+.dhead p { margin: 0; }
+.btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.btn.sm { width: auto; display: inline-block; font-size: 14px; padding: 9px 14px; border-radius: 10px; }
+.btn.ok { background: var(--jade); }
+.btn.no { background: var(--clay); }
+.link.danger { color: var(--clay); }
+
+.ans h2 { font-size: 16px; margin: 0 0 10px; }
+.ans dl { display: grid; grid-template-columns: minmax(140px, 38%) 1fr; gap: 6px 14px; margin: 0; font-size: 14.5px; }
+.ans dt { color: var(--ink-60); }
+.ans dd { margin: 0; white-space: pre-wrap; word-break: break-word; }
+.ans img { max-width: 100%; max-height: 360px; border: 1px solid var(--ink-14); border-radius: 8px; background: #fff; }
+.ans img.sig { max-height: 90px; }
+
+.qrbox { margin: 12px 0; }
+.qrbox canvas { width: 300px; height: auto; border: 1px solid var(--ink-14); border-radius: 10px; background: #fff; }
+
+#print { display: none; }
+@media print {
+  @page { size: A4; margin: 0; }
+  body.admin { background: #fff; }
+  body.printing > *:not(main), body.printing main > *:not(#print) { display: none !important; }
+  body.printing #print { display: block !important; }
+  body.printing main.apage { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  #print .docx-wrapper { background: #fff !important; padding: 0 !important; }
+  #print .docx-wrapper > section.docx { box-shadow: none !important; margin: 0 !important; page-break-after: always; }
+  #print .docx-wrapper > section.docx:last-child { page-break-after: auto; }
+  #print .docx-wrapper > section.docx { min-height: 0 !important; height: auto !important; }
+}
+@media (max-width: 640px) {
+  .ans dl { grid-template-columns: 1fr; }
+  .ans dt { margin-top: 6px; }
+  .rows th:nth-child(4), .rows td:nth-child(4) { display: none; }
+}
