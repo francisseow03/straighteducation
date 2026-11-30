@@ -89,7 +89,7 @@
     const d = row.data || {};
     $("#dRef").textContent = `${row.ref} · ${fmtTime(row.created_at)}`;
     $("#dName").textContent = [d.name_zh, d.name_en].filter(Boolean).join(" · ") || "—";
-    $("#dCamp").textContent = row.camp_title;
+    $("#dCamp").textContent = d.course_name || row.camp_title;
     $("#dStatus").className = "chip " + row.status;
     $("#dStatus").textContent = STATUS[row.status];
     $("#note").value = row.staff_note || "";
@@ -187,22 +187,8 @@
   function cancelEdit() { $("#editWrap").hidden = true; $("#answers").hidden = false; }
 
   // ---------- QR ----------
-  let qrCamps = [];
-  async function loadQrCamps() {
-    if (qrCamps.length) return;
-    let data;
-    try { data = await (await fetch(C.campsApi)).json(); }
-    catch { data = await (await fetch(C.campsFallback)).json(); }
-    qrCamps = (data.camps || []).filter((c) => c.status !== "closed");
-    $("#qrCamp").innerHTML = `<option value="">全部营地 All camps</option>` + qrCamps.map((c) => `<option value="${esc(c.id)}">${esc(c.title)}</option>`).join("");
-  }
-  function qrUrl() {
-    const id = $("#qrCamp").value;
-    return C.publicUrl + (id ? "?camp=" + encodeURIComponent(id) : "");
-  }
   function drawQr() {
-    const url = qrUrl();
-    const camp = qrCamps.find((c) => c.id === $("#qrCamp").value);
+    const url = C.publicUrl;
     const qr = qrcode(0, "M");
     qr.addData(url);
     qr.make();
@@ -220,8 +206,7 @@
     x.fillText("微信扫码报名", W / 2, oy + size + 70);
     x.font = "30px 'PingFang SC','Microsoft YaHei',sans-serif";
     x.fillStyle = "#A9741F";
-    const title = camp ? camp.title : "达成教育 Straight Education";
-    x.fillText(title.length > 26 ? title.slice(0, 25) + "…" : title, W / 2, oy + size + 120);
+    x.fillText("达成教育 Straight Education", W / 2, oy + size + 120);
     $("#qrLink").href = url;
     $("#qrLink").textContent = url;
   }
@@ -236,8 +221,8 @@
       catch (err) { $("#loginErr").textContent = err.message; }
     });
     $("#logout").addEventListener("click", () => { sessionStorage.removeItem(PIN_KEY); pin = ""; view("login"); });
-    for (const b of document.querySelectorAll("#tabs [data-tab]")) b.addEventListener("click", async () => {
-      if (b.dataset.tab === "qr") { view("qr"); await loadQrCamps(); drawQr(); }
+    for (const b of document.querySelectorAll("#tabs [data-tab]")) b.addEventListener("click", () => {
+      if (b.dataset.tab === "qr") { view("qr"); drawQr(); }
       else { view("list"); renderList(); }
     });
     for (const b of document.querySelectorAll(".filters button")) b.addEventListener("click", () => {
@@ -268,16 +253,12 @@
         view("list"); renderList();
       } catch (e) { if (!authFail(e)) alert(e.message); }
     });
-    $("#qrCamp").addEventListener("change", drawQr);
     $("#qrDownload").addEventListener("click", () => {
-      $("#qrCanvas").toBlob((b) => {
-        const camp = qrCamps.find((c) => c.id === $("#qrCamp").value);
-        saveBlob(b, `报名二维码_${camp ? camp.title.replace(/[\\/:*?"<>|\s·]+/g, "") : "全部营地"}.png`);
-      }, "image/png");
+      $("#qrCanvas").toBlob((b) => saveBlob(b, "报名二维码.png"), "image/png");
     });
     $("#qrCopy").addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(qrUrl()); $("#qrCopy").textContent = "已复制 Copied"; }
-      catch { prompt("复制链接 Copy link", qrUrl()); }
+      try { await navigator.clipboard.writeText(C.publicUrl); $("#qrCopy").textContent = "已复制 Copied"; }
+      catch { prompt("复制链接 Copy link", C.publicUrl); }
       setTimeout(() => { $("#qrCopy").textContent = "复制链接 Copy link"; }, 1500);
     });
 

@@ -215,8 +215,8 @@
           "zh": "申请课程名称",
           "en": "Course Applied For",
           "required": true,
-          "prefill": "camp_title",
-          "max": 160
+          "max": 160,
+          "hint": "请填写营地或学校名称 / Type the camp or school name, e.g. Oak Meadow 插班"
         },
         {
           "key": "course_duration",
@@ -242,7 +242,6 @@
           "zh": "预计开课日期",
           "en": "Preferred Start Date",
           "required": false,
-          "prefill": "camp_start",
           "min": "2024-01-01"
         },
         {
@@ -287,31 +286,9 @@
       ]
     },
     {
-      "zh": "住宿安排",
-      "en": "Accommodation",
+      "zh": "证件资料",
+      "en": "Documents",
       "fields": [
-        {
-          "key": "accommodation",
-          "type": "radio",
-          "zh": "是否需要住宿？",
-          "en": "Accommodation Required?",
-          "required": true,
-          "options": "yesno"
-        }
-      ]
-    },
-    {
-      "zh": "签证协助",
-      "en": "Visa Assistance",
-      "fields": [
-        {
-          "key": "visa_support",
-          "type": "radio",
-          "zh": "是否需要学校提供签证申请材料？",
-          "en": "Visa Application Support Required?",
-          "required": true,
-          "options": "yesno"
-        },
         {
           "key": "passport_copy",
           "type": "image",

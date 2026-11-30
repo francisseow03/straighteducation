@@ -7,15 +7,15 @@
   <meta name="robots" content="noindex, nofollow">
   <title>报名审核 Registrations · Straight Education</title>
   <link rel="icon" href="../assets/favicon.png">
-  <link rel="stylesheet" href="reg.css?v=1">
-  <link rel="stylesheet" href="admin.css?v=1">
+  <link rel="stylesheet" href="reg.css?v=2">
+  <link rel="stylesheet" href="admin.css?v=2">
 </head>
 <body class="admin">
   <header class="top">
     <a href="../" class="brand"><img src="../assets/logo-cn-light.png" alt="达成教育 Straight Education" height="34"></a>
     <nav class="tabs" id="tabs" hidden>
       <button type="button" data-tab="list" class="on">报名 Registrations</button>
-      <button type="button" data-tab="qr">二维码 QR codes</button>
+      <button type="button" data-tab="qr">二维码 QR code</button>
       <button type="button" id="logout" class="link">退出 Log out</button>
     </nav>
   </header>
@@ -88,11 +88,8 @@
 
     <section id="qr" hidden>
       <div class="card">
-        <h2>报名二维码 Registration QR codes</h2>
-        <p class="muted">家长用微信扫码即可打开报名页。选“全部营地”时，家长先选营地；选某个营地时，直接打开该营地的表格。<br>
-          <span class="en">Parents scan with WeChat. "All camps" lets them choose; a single camp opens that camp's form directly.</span></p>
-        <label class="lab" for="qrCamp"><span class="lab-zh">营地 Camp</span></label>
-        <div class="field"><select id="qrCamp"><option value="">全部营地 All camps</option></select></div>
+        <h2>报名二维码 Registration QR code</h2>
+        <p class="muted">家长用微信扫码即可打开报名表。<br><span class="en">Parents scan with WeChat to open the registration form.</span></p>
         <div class="qrbox"><canvas id="qrCanvas" width="900" height="1080"></canvas></div>
         <p class="small"><a id="qrLink" target="_blank" rel="noopener"></a></p>
         <div class="btnrow">
@@ -108,9 +105,9 @@
   <script src="vendor/jszip.min.js"></script>
   <script src="vendor/docx-preview.min.js"></script>
   <script src="vendor/qrcode.js"></script>
-  <script src="config.js?v=1"></script>
-  <script src="form.js?v=1"></script>
-  <script src="fill.js?v=1"></script>
-  <script src="admin.js?v=1"></script>
+  <script src="config.js?v=2"></script>
+  <script src="form.js?v=2"></script>
+  <script src="fill.js?v=2"></script>
+  <script src="admin.js?v=2"></script>
 </body>
 </html>

@@ -1,60 +1,15 @@
-// Parent registration page: choose camp → fill form → submit.
+// Parent registration page: fill form (parent types the camp name) → submit.
 (function () {
   const C = window.SE_REG;
-  const { esc } = window.SEForm;
   const $ = (s) => document.querySelector(s);
-  let camps = [];
-  let current = null; // { camp, form, ctl }
+  const DRAFT = "se_reg_draft";
+  let current = null; // { form, ctl }
 
   function show(id) {
-    for (const s of ["pick", "fill", "done"]) $("#" + s).hidden = s !== id;
+    for (const s of ["fill", "done"]) $("#" + s).hidden = s !== id;
     window.scrollTo(0, 0);
   }
 
-  async function fetchJSON(url, ms) {
-    const ctl = new AbortController();
-    const t = setTimeout(() => ctl.abort(), ms);
-    try {
-      const r = await fetch(url, { signal: ctl.signal });
-      if (!r.ok) throw new Error(r.status);
-      return await r.json();
-    } finally { clearTimeout(t); }
-  }
-
-  async function loadCamps() {
-    let data;
-    try { data = await fetchJSON(C.campsApi, 7000); }
-    catch { data = await fetchJSON(C.campsFallback + "?v=" + (Date.now() >> 22), 15000); }
-    const today = window.SEForm.todayStr();
-    const ended = (c) => (c.end_date || c.start_date || "9999") < today;
-    const list = (data.camps || []).filter((c) => c.published !== false && c.status !== "closed" && c.status !== "full" && !ended(c));
-    list.sort((a, b) => (a.start_date || "9999").localeCompare(b.start_date || "9999") || (a.sort || 0) - (b.sort || 0));
-    return list;
-  }
-
-  function fmtDate(d) {
-    if (!d) return "";
-    const [y, m, day] = d.split("-");
-    return `${y}.${Number(m)}.${Number(day)}`;
-  }
-  function campMeta(c) {
-    const when = c.start_date ? fmtDate(c.start_date) + (c.end_date ? "–" + fmtDate(c.end_date) : "") : "日期待定 Dates TBC";
-    return [c.location, when, c.ages].filter(Boolean).join(" · ");
-  }
-
-  function renderCamps() {
-    const q = $("#q").value.trim().toLowerCase();
-    const list = camps.filter((c) => !q || [c.title, c.title_en, c.location].join(" ").toLowerCase().includes(q));
-    $("#camps").innerHTML = list.length ? list.map((c) => `
-      <li><a class="camp" href="?camp=${encodeURIComponent(c.id)}" data-id="${esc(c.id)}">
-        <span class="camp-t">${esc(c.title)}</span>
-        ${c.title_en ? `<span class="camp-en">${esc(c.title_en)}</span>` : ""}
-        <span class="camp-m">${esc(campMeta(c))}</span>
-        <span class="go" aria-hidden="true">填写 ›</span></a></li>`).join("")
-      : `<li class="muted">没有找到营地 No camps found</li>`;
-  }
-
-  const draftKey = (campId) => "se_reg_draft_" + campId;
   let saveTimer = null;
   function saveDraft() {
     clearTimeout(saveTimer);
@@ -62,42 +17,33 @@
       if (!current) return;
       const vals = current.ctl.getValues();
       const payload = { at: Date.now(), values: vals, agree: $("#agree").checked };
-      try { localStorage.setItem(draftKey(current.camp.id), JSON.stringify(payload)); }
+      try { localStorage.setItem(DRAFT, JSON.stringify(payload)); }
       catch {
         // storage full: keep text, drop photos
         for (const f of current.form.fields) if (f.type === "image") payload.values[f.key] = "";
-        try { localStorage.setItem(draftKey(current.camp.id), JSON.stringify(payload)); } catch { /* ignore */ }
+        try { localStorage.setItem(DRAFT, JSON.stringify(payload)); } catch { /* ignore */ }
       }
       const t = new Date();
       $("#saved").textContent = `已自动保存 Saved ${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`;
     }, 700);
   }
-  function readDraft(campId) {
-    try { return JSON.parse(localStorage.getItem(draftKey(campId)) || "null"); } catch { return null; }
+  function readDraft() {
+    try { return JSON.parse(localStorage.getItem(DRAFT) || "null"); } catch { return null; }
   }
 
-  async function openCamp(id, push) {
-    const camp = camps.find((c) => c.id === id);
-    if (!camp) { show("pick"); return; }
-    if (push) history.pushState({ camp: id }, "", "?camp=" + encodeURIComponent(id));
-    $("#campTitle").textContent = camp.title;
-    $("#campMeta").textContent = campMeta(camp);
+  async function openForm() {
+    current = null;
     $("#form").innerHTML = `<p class="muted">正在加载表格… Loading form…</p>`;
     $("#submitErr").textContent = "";
+    $("#agreeErr").textContent = "";
     show("fill");
-    const formId = C.campForms[id] || C.defaultForm;
     let form;
-    try { form = await window.SEForm.loadForm(formId); }
+    try { form = await window.SEForm.loadForm(C.defaultForm); }
     catch { $("#form").innerHTML = `<p class="err">表格加载失败，请刷新 / Form failed to load, please refresh</p>`; return; }
 
-    const draft = readDraft(id);
+    const draft = readDraft();
     const values = {};
-    for (const f of form.fields) {
-      if (f.default) values[f.key] = f.default;
-      if (f.prefill === "camp_title") values[f.key] = camp.title;
-      if (f.prefill === "camp_start" && camp.start_date) values[f.key] = camp.start_date;
-      if (f.prefill === "today") values[f.key] = window.SEForm.todayStr();
-    }
+    for (const f of form.fields) if (f.default) values[f.key] = f.default;
     if (draft && draft.values) {
       for (const [k, v] of Object.entries(draft.values)) if (v) values[k] = v;
       $("#agree").checked = !!draft.agree;
@@ -110,7 +56,7 @@
     for (const f of form.fields) if (f.prefill === "today") values[f.key] = window.SEForm.todayStr();
 
     const ctl = window.SEForm.render($("#form"), form, values, { onChange: saveDraft });
-    current = { camp, form, ctl };
+    current = { form, ctl };
   }
 
   function post(body, onProgress) {
@@ -163,10 +109,10 @@
     bar.firstElementChild.style.width = "3%";
     try {
       const res = await post({
-        op: "submit", form_id: current.form.id, camp_id: current.camp.id, camp_title: current.camp.title, data, files,
+        op: "submit", form_id: current.form.id, camp_title: data.course_name, data, files,
       }, (p) => { bar.firstElementChild.style.width = Math.max(3, Math.round(p * 95)) + "%"; });
       bar.firstElementChild.style.width = "100%";
-      try { localStorage.removeItem(draftKey(current.camp.id)); } catch { /* ignore */ }
+      try { localStorage.removeItem(DRAFT); } catch { /* ignore */ }
       $("#ref").textContent = res.ref;
       show("done");
     } catch (e) {
@@ -181,30 +127,11 @@
     }
   }
 
-  function route() {
-    const id = new URLSearchParams(location.search).get("camp");
-    if (id && camps.some((c) => c.id === id)) openCamp(id, false);
-    else { current = null; show("pick"); }
-  }
-
-  async function init() {
-    $("#q").addEventListener("input", renderCamps);
-    $("#camps").addEventListener("click", (e) => {
-      const a = e.target.closest("a.camp");
-      if (!a) return;
-      e.preventDefault();
-      openCamp(a.dataset.id, true);
-    });
-    $("#changeCamp").addEventListener("click", () => { history.pushState({}, "", location.pathname); current = null; show("pick"); });
-    $("#another").addEventListener("click", () => { history.pushState({}, "", location.pathname); current = null; show("pick"); });
+  function init() {
+    $("#another").addEventListener("click", openForm);
     $("#submit").addEventListener("click", submit);
     $("#agree").addEventListener("change", () => { $("#agreeErr").textContent = ""; saveDraft(); });
-    window.addEventListener("popstate", route);
-    show("pick");
-    try { camps = await loadCamps(); }
-    catch { $("#camps").innerHTML = `<li class="err">营地列表加载失败，请刷新页面 / Couldn't load camps, please refresh</li>`; return; }
-    renderCamps();
-    route();
+    openForm();
   }
   init();
 })();

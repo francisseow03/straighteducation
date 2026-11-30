@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex">
   <title>在线报名 Online Registration · 达成教育 Straight Education</title>
   <link rel="icon" href="../assets/favicon.png">
-  <link rel="stylesheet" href="reg.css?v=1">
+  <link rel="stylesheet" href="reg.css?v=2">
 </head>
 <body>
   <header class="top">
@@ -16,24 +16,11 @@
   </header>
 
   <main class="page">
-    <!-- 1. choose a camp -->
-    <section id="pick" hidden>
+    <!-- 1. the form -->
+    <section id="fill">
       <div class="intro">
-        <h1>选择营地 <small>Choose a camp</small></h1>
-        <p>选好营地后填写报名表，约 10 分钟。可以中途离开，已填内容会保存在本手机。<br><span class="en">About 10 minutes. Your answers are saved on this phone if you leave.</span></p>
-      </div>
-      <label class="search"><span class="sr">搜索 Search</span>
-        <input id="q" type="search" placeholder="搜索营地或城市 Search camp or city" autocomplete="off"></label>
-      <ul id="camps" class="camps" aria-live="polite"><li class="muted">正在加载… Loading…</li></ul>
-    </section>
-
-    <!-- 2. the form -->
-    <section id="fill" hidden>
-      <div class="card camp-head">
-        <p class="eyebrow">报名营地 Camp</p>
-        <h1 id="campTitle"></h1>
-        <p id="campMeta" class="muted"></p>
-        <button type="button" class="link" id="changeCamp">更换营地 Change camp</button>
+        <h1>在线报名 <small>Online registration</small></h1>
+        <p>填写约 10 分钟。可以中途离开，已填内容会保存在本手机。<br><span class="en">About 10 minutes. Your answers are saved on this phone if you leave.</span></p>
       </div>
       <p class="note">带 <span class="req">*</span> 为必填。请按护照信息填写。<span class="en">Fields with * are required. Use passport details.</span></p>
       <form id="form" novalidate></form>
@@ -51,7 +38,7 @@
       </div>
     </section>
 
-    <!-- 3. done -->
+    <!-- 2. done -->
     <section id="done" hidden>
       <div class="card done">
         <div class="tick" aria-hidden="true">✓</div>
@@ -67,8 +54,8 @@
 
   <footer class="foot">达成教育 Straight Education · STRAIGHT EDUCATION SERVICES (202603229335)</footer>
 
-  <script src="config.js?v=1"></script>
-  <script src="form.js?v=1"></script>
-  <script src="app.js?v=1"></script>
+  <script src="config.js?v=2"></script>
+  <script src="form.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
