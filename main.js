@@ -76,7 +76,7 @@
     const photo = c.image_url && safeUrl(c.image_url) ? `<div class="camp-photo"><img src="${esc(c.image_url)}" alt="${esc(cl(c, "title"))}" loading="lazy"></div>` : "";
     // the poster set, as on Instagram; the English page uses the English posters when there are any
     const pics = (inDialog ? clGal(c) : []).filter(safeUrl);
-    const gal = pics.length ? `<div class="posters"><h3>${T.posters} <small>${pics.length}</small></h3><div class="gallery">${pics.map((u, k) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(cl(c, "title"))} ${k + 1}" loading="lazy" width="960" height="1280"></a>`).join("")}</div></div>` : "";
+    const gal = pics.length ? `<div class="posters"><h3>${T.posters} <small>${pics.length}</small></h3><div class="gallery">${pics.map((u, k) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(cl(c, "title"))} ${k + 1}" loading="lazy"></a>`).join("")}</div></div>` : "";
     const rv = inDialog ? "in" : "reveal";
     return `
       <div class="camp-head">
