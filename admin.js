@@ -186,6 +186,7 @@
         title: $("#enTitle").value, location: $("#enLocation").value, ages: $("#enAges").value, price: $("#enPrice").value,
         service_fee: $("#enService").value, format: $("#enFormat").value, includes: $("#enIncludes").value, excludes: $("#enExcludes").value,
         summary: $("#enSummary").value, highlights: $("#enHl").value.split("\n"),
+        gallery: (editing.en || {}).gallery, // English posters are kept as they are
       },
       highlights: $("#fHl").value.split("\n"),
       sort: parseInt($("#fSort").value, 10) || 0,
@@ -234,7 +235,7 @@
   };
   $("#coverClear").onclick = () => setCover("");
   $("#galFile").onchange = async (e) => {
-    const files = [...e.target.files].slice(0, 12 - (editing.gallery || []).length);
+    const files = [...e.target.files].slice(0, 60 - (editing.gallery || []).length);
     for (const f of files) {
       toast("上传中…");
       try { editing.gallery.push(await upload(f, 1400)); renderGal(); } catch (err) { toast(err.message); }

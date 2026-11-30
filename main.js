@@ -14,6 +14,8 @@
   const cl = (c, k) => (isEn() && c.en && c.en[k] ? c.en[k] : c[k]);
   const clHl = (c) => (isEn() && c.en && Array.isArray(c.en.highlights) && c.en.highlights.length ? c.en.highlights : c.highlights || []);
 
+  const clGal = (c) => (isEn() && c.en && Array.isArray(c.en.gallery) && c.en.gallery.length ? c.en.gallery : c.gallery || []);
+
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? u : "");
   const TONE = { open: "gold", soon: "jade", full: "clay", past: "ink" };
@@ -72,7 +74,9 @@
         ${price ? `<tfoot><tr><td>${T.fee}</td><td class="num" style="text-align:left">${esc(price)}</td></tr></tfoot>` : ""}
       </table>` : "";
     const photo = c.image_url && safeUrl(c.image_url) ? `<div class="camp-photo"><img src="${esc(c.image_url)}" alt="${esc(cl(c, "title"))}" loading="lazy"></div>` : "";
-    const gal = inDialog && (c.gallery || []).length ? `<div class="gallery">${c.gallery.filter(safeUrl).map((u) => `<img src="${esc(u)}" alt="" loading="lazy">`).join("")}</div>` : "";
+    // the poster set, as on Instagram; the English page uses the English posters when there are any
+    const pics = (inDialog ? clGal(c) : []).filter(safeUrl);
+    const gal = pics.length ? `<div class="posters"><h3>${T.posters} <small>${pics.length}</small></h3><div class="gallery">${pics.map((u, k) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(cl(c, "title"))} ${k + 1}" loading="lazy" width="960" height="1280"></a>`).join("")}</div></div>` : "";
     const rv = inDialog ? "in" : "reveal";
     return `
       <div class="camp-head">
@@ -97,7 +101,7 @@
   }
 
   // city = first known place name found in the (Chinese) location text
-  const CITIES = ["清迈", "普吉岛", "曼谷", "吉隆坡", "新山", "槟城", "新加坡"];
+  const CITIES = ["清迈", "普吉岛", "曼谷", "吉隆坡", "新山", "槟城", "怡保", "新加坡", "香港", "巴厘岛", "巴淡岛"];
   const cityOf = (c) => CITIES.find((k) => (c.location || "").includes(k) || (c.title || "").includes(k)) || "";
   const cityLabel = (k) => (k && U().cities[k]) || k;
   const shortPrice = (p) => String(p || "").split(/[（(]/)[0].trim();
@@ -105,7 +109,9 @@
     const [label, tone] = statusOf(c);
     const [name] = splitTitle(cl(c, "title"));
     const sub = [cityLabel(cityOf(c)) || cl(c, "location"), shortPrice(cl(c, "ages"))].filter(Boolean).join(" · ");
+    const cover = safeUrl((c.gallery || [])[0]).replace(/zh01[.]jpg$/, "thumb.jpg");
     return `<button class="crow${isPast(c) ? " past" : ""}" data-id="${esc(c.id)}" data-city="${esc(cityOf(c))}">
+      <span class="cv">${cover ? `<img src="${esc(cover)}" alt="" loading="lazy" width="66" height="88">` : ""}</span>
       <span class="when">${esc(fmtRange(c.start_date, c.end_date) || U().winter)}</span>
       <span class="t">${esc(name)}<small>${esc(sub)}</small></span>
       <span class="pr">${esc(shortPrice(cl(c, "price")))}</span>
