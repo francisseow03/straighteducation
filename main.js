@@ -48,55 +48,37 @@
     const src = parts.length && /^(信息来源|来源|source)/i.test(parts[parts.length - 1]) ? parts.pop() : "";
     return [parts.join("\n"), src];
   }
-  // "Theme · 1月4日–8日": keep the date part unbroken (and on its own line on phones)
-  function cell(b) {
-    const i = b.lastIndexOf(" · ");
-    return i > 0 ? `<span class="th">${esc(b.slice(0, i))}</span><span class="sep"> · </span><span class="dt">${esc(b.slice(i + 3))}</span>` : esc(b);
-  }
-
-  // ---------- camp detail (dialog) ----------
-  function detail(c, inDialog) {
+  // ---------- camp detail (dialog): fixed header and action bar, one scrolling column ----------
+  function detail(c) {
     const T = U();
     const [label, tone] = statusOf(c);
     const [summary, src] = splitSummary(cl(c, "summary"));
-    const price = cl(c, "price");
-    const spec = [[T.date, fmtRange(c.start_date, c.end_date)], [T.place, cl(c, "location")], [T.ages, cl(c, "ages")], [T.fee, price, "price"], [T.format, cl(c, "format"), "zh"]].filter((r) => r[1]);
-    const kv = [[T.included, cl(c, "includes")], [T.excluded, cl(c, "excludes")], [T.service, cl(c, "service_fee")]].filter((r) => r[1]);
     const [name, loc] = splitTitle(cl(c, "title"));
-    const rows = clHl(c).map((h) => {
-      const i = h.indexOf(" · ");
-      return i > 0 ? [h.slice(0, i), h.slice(i + 3)] : ["", h];
-    });
-    const table = rows.length || price ? `
-      <table class="dtable">
-        <thead><tr><th colspan="2">${T.schedule}</th></tr></thead>
-        <tbody>${rows.map(([a, b], k) => `<tr style="--k:${k}">${a ? `<td>${esc(a)}</td><td>${cell(b)}</td>` : `<td colspan="2">${cell(b)}</td>`}</tr>`).join("")}</tbody>
-        ${price ? `<tfoot><tr><td>${T.fee}</td><td class="num" style="text-align:left">${esc(price)}</td></tr></tfoot>` : ""}
-      </table>` : "";
-    const photo = c.image_url && safeUrl(c.image_url) ? `<div class="camp-photo"><img src="${esc(c.image_url)}" alt="${esc(cl(c, "title"))}" loading="lazy"></div>` : "";
+    const facts = [[T.date, whenText(c)], [T.ages, cl(c, "ages")], [T.place, cl(c, "location"), "wide"], [T.fee, cl(c, "price"), "wide fee"], [T.format, cl(c, "format"), "wide"]].filter((r) => r[1]);
+    const kv = [[T.included, cl(c, "includes")], [T.excluded, cl(c, "excludes")], [T.service, cl(c, "service_fee")]].filter((r) => r[1]);
+    const hl = clHl(c).filter(Boolean);
     // the poster set, as on Instagram; the English page uses the English posters when there are any
-    const pics = (inDialog ? clGal(c) : []).filter(safeUrl);
-    const gal = pics.length ? `<div class="posters"><h3>${T.posters} <small>${pics.length}</small></h3><div class="gallery">${pics.map((u, k) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(cl(c, "title"))} ${k + 1}" loading="lazy"></a>`).join("")}</div></div>` : "";
-    const rv = inDialog ? "in" : "reveal";
+    const pics = clGal(c).filter(safeUrl);
     return `
-      <div class="camp-head">
-        <p class="eyebrow ${rv}">${inDialog ? T.detailEyebrow : T.latestEyebrow} <span class="chip ${tone}" style="height:28px;font-size:13px;padding:0 12px">${label}</span></p>
-        <h2 class="split${inDialog ? " in" : ""}"><span class="ln"><span>${esc(name)}</span></span>${loc ? `<span class="ln" style="--i:1"><span class="loc">${esc(loc)}</span></span>` : ""}</h2>
-        ${!isEn() && c.title_en ? `<p class="title-en ${rv}">${esc(c.title_en)}</p>` : ""}
+      <header class="dlg-head">
+        <p class="dlg-status"><span class="chip ${tone}">${label}</span></p>
+        <h2 id="dlgTitle">${esc(name)}</h2>
+        ${loc ? `<p class="dlg-loc">${esc(loc)}</p>` : ""}
+        <button class="dlg-close" type="button" data-dlg-close aria-label="${T.close}">×</button>
+      </header>
+      <div class="dlg-scroll" tabindex="-1" autofocus>
+        <dl class="facts">${facts.map(([k, v, cls]) => `<div${cls ? ` class="${cls}"` : ""}><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+        ${summary ? `<p class="summary">${esc(summary).replace(/\n/g, "<br>")}</p>` : ""}
+        ${hl.length ? `<section><h3>${T.details}</h3><ul class="points">${hl.map((h) => `<li>${esc(h)}</li>`).join("")}</ul></section>` : ""}
+        ${kv.length ? `<dl class="kv">${kv.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
+        ${pics.length ? `<section><h3>${T.posters} <small>${pics.length}</small></h3><div class="gallery">${pics.map((u, k) => `<button type="button" data-pic="${k}"><img src="${esc(u)}" alt="${esc(name)} ${k + 1}" loading="lazy"></button>`).join("")}</div></section>` : ""}
+        ${src ? `<p class="src">${esc(src)}</p>` : ""}
       </div>
-      <div class="detail">
-        ${photo}
-        <div class="${rv}">
-          ${spec.length ? `<dl class="spec">${spec.map(([k, v, cls]) => `<div><dt>${k}</dt><dd${cls ? ` class="${cls}"` : ""}>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
-          ${summary ? `<p class="summary">${esc(summary).replace(/\n/g, "<br>")}</p>` : ""}
-          <div class="actions">${isPast(c) ? "" : `<button class="btn" data-copy-wechat>${T.copyAsk}</button>`}</div>
-        </div>
-        <div class="${rv}" style="--d:.1s">
-          ${table}
-          ${kv.length ? `<dl class="kv">${kv.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
-          ${src ? `<p class="src">${esc(src)}</p>` : ""}
-        </div>
-        ${gal}
+      ${isPast(c) ? "" : `<footer class="dlg-foot"><button class="btn" type="button" data-copy-wechat${wechat ? "" : " hidden"}>${T.copyAsk}</button></footer>`}
+      <div class="viewer" id="viewer" hidden>
+        <button type="button" class="v-close" data-v-close aria-label="${T.close}">×</button>
+        <img id="vImg" alt="">
+        <div class="v-bar"><button type="button" data-v="-1" aria-label="${T.prevPic}">←</button><span id="vCount"></span><button type="button" data-v="1" aria-label="${T.nextPic}">→</button></div>
       </div>`;
   }
 
@@ -104,18 +86,30 @@
   const CITIES = ["清迈", "普吉岛", "曼谷", "吉隆坡", "新山", "槟城", "怡保", "新加坡", "香港", "巴厘岛", "巴淡岛"];
   const cityOf = (c) => CITIES.find((k) => (c.location || "").includes(k) || (c.title || "").includes(k)) || "";
   const cityLabel = (k) => (k && U().cities[k]) || k;
-  const shortPrice = (p) => String(p || "").split(/[（(]/)[0].trim();
+  // dates as shown in the list and the dialog
+  function whenText(c) {
+    const T = U();
+    if (!c.start_date && !c.end_date) return T.flex;
+    const r = fmtRange(c.start_date, c.end_date);
+    return c.start_date && !c.end_date ? T.from(r) : r;
+  }
+  // one short line for the list; the full fee text is in the dialog
+  const shortPrice = (p) => {
+    const full = String(p || "").split(/[（(]/)[0].trim();
+    const first = full.split(/[；;]| · /)[0].trim();
+    return /泰铢|THB|RM|USD|HK\$|S\$|¥/.test(first) ? first : full;
+  };
+  const shortAges = (a) => String(a || "").split(/[（(；;]| · /)[0].trim();
   function row(c) {
     const [label, tone] = statusOf(c);
     const [name] = splitTitle(cl(c, "title"));
-    const sub = [cityLabel(cityOf(c)) || cl(c, "location"), shortPrice(cl(c, "ages"))].filter(Boolean).join(" · ");
-    const cover = safeUrl((c.gallery || [])[0]).replace(/zh01[.]jpg$/, "thumb.jpg");
+    const sub = [cityLabel(cityOf(c)) || cl(c, "location"), shortAges(cl(c, "ages"))].filter(Boolean).join(" · ");
     return `<button class="crow${isPast(c) ? " past" : ""}" data-id="${esc(c.id)}" data-city="${esc(cityOf(c))}">
-      <span class="cv">${cover ? `<img src="${esc(cover)}" alt="" loading="lazy" width="66" height="88">` : ""}</span>
-      <span class="when">${esc(fmtRange(c.start_date, c.end_date) || U().winter)}</span>
       <span class="t">${esc(name)}<small>${esc(sub)}</small></span>
+      <span class="when">${esc(whenText(c))}</span>
       <span class="pr">${esc(shortPrice(cl(c, "price")))}</span>
-      <span class="chip ${tone}" style="height:28px;font-size:13px;padding:0 12px">${label}</span></button>`;
+      <span class="chip ${tone}">${label}</span>
+      <span class="go" aria-hidden="true">→</span></button>`;
   }
 
   let camps = [], city = "", page = 0, settings = null, loaded = false;
@@ -237,8 +231,7 @@
   function setLang(l, remember) {
     lang = l === "en" ? "en" : "zh";
     if (remember) { try { localStorage.setItem("se_lang", lang); } catch {} }
-    const dlg = $("#campDlg");
-    if (dlg.open) dlg.close();
+    if ($("#campDlg").open) $("#campDlg").close();
     applyStatic();
     renderCamps();
     if (settings) renderContact(settings);
@@ -323,11 +316,69 @@
     const r = e.target.closest(".crow");
     if (r) {
       const c = camps.find((x) => String(x.id) === r.dataset.id);
-      if (c) { $("#dlgBody").innerHTML = detail(c, true); $("#campDlg").showModal(); }
+      if (c) openCamp(c);
     }
   });
-  $("#dlgClose").onclick = () => $("#campDlg").close();
-  $("#campDlg").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+
+  // ---------- camp dialog + poster viewer ----------
+  const dlg = $("#campDlg");
+  let pics = [], pic = 0, depth = 0; // depth = history entries we added (dialog, viewer) so the phone's Back button closes them
+  function openCamp(c) {
+    pics = clGal(c).filter(safeUrl);
+    $("#dlgBody").innerHTML = detail(c);
+    document.documentElement.classList.add("dlg-open");
+    dlg.showModal();
+    $(".dlg-scroll", dlg).scrollTop = 0;
+    history.pushState({ se: "camp" }, "");
+    depth = 1;
+  }
+  const viewerOpen = () => { const v = $("#viewer"); return !!v && !v.hidden; };
+  function showPic(i) {
+    pic = (i + pics.length) % pics.length;
+    $("#vImg").src = pics[pic];
+    $("#vImg").alt = `${$("#dlgTitle").textContent} ${pic + 1}`;
+    $("#vCount").textContent = `${pic + 1} / ${pics.length}`;
+  }
+  function openViewer(i) {
+    showPic(i);
+    $("#viewer").hidden = false;
+    $("#viewer .v-close").focus();
+    history.pushState({ se: "viewer" }, "");
+    depth = 2;
+  }
+  // close one layer: go back in history, and popstate does the closing
+  const back = () => { if (depth) history.back(); else if (dlg.open) dlg.close(); };
+  addEventListener("popstate", () => {
+    if (viewerOpen()) { $("#viewer").hidden = true; depth = 1; const b = dlg.querySelector(`[data-pic="${pic}"]`); if (b) { b.scrollIntoView({ block: "nearest" }); b.focus({ preventScroll: true }); } return; }
+    depth = 0;
+    if (dlg.open) dlg.close();
+  });
+  dlg.addEventListener("close", () => {
+    document.documentElement.classList.remove("dlg-open");
+    if (depth) { const n = depth; depth = 0; history.go(-n); } // closed some other way (e.g. Esc twice)
+  });
+  dlg.addEventListener("cancel", (e) => { e.preventDefault(); back(); });
+  dlg.addEventListener("click", (e) => {
+    if (e.target === dlg || e.target.closest("[data-dlg-close]")) return back();
+    const p = e.target.closest("[data-pic]");
+    if (p) return openViewer(+p.dataset.pic);
+    if (e.target.closest("[data-v-close]") || e.target.id === "viewer") return back();
+    const v = e.target.closest("[data-v]");
+    if (v) showPic(pic + +v.dataset.v);
+  });
+  dlg.addEventListener("keydown", (e) => {
+    if (!viewerOpen()) return;
+    if (e.key === "ArrowLeft") showPic(pic - 1);
+    if (e.key === "ArrowRight") showPic(pic + 1);
+  });
+  let touchX = null;
+  dlg.addEventListener("touchstart", (e) => { touchX = viewerOpen() && e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+  dlg.addEventListener("touchend", (e) => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (Math.abs(dx) > 50) showPic(pic + (dx < 0 ? 1 : -1));
+  }, { passive: true });
 
   // ---------- nav ----------
   const nav = $("#nav"), menuBtn = $("#menuBtn");
