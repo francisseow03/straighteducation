@@ -54,7 +54,8 @@
     const [label, tone] = statusOf(c);
     const [summary, src] = splitSummary(cl(c, "summary"));
     const [name, loc] = splitTitle(cl(c, "title"));
-    const facts = [[T.date, whenText(c)], [T.ages, cl(c, "ages")], [T.place, cl(c, "location"), "wide"], [T.fee, cl(c, "price"), "wide fee"], [T.format, cl(c, "format"), "wide"]].filter((r) => r[1]);
+    const longAges = String(cl(c, "ages") || "").length > (isEn() ? 22 : 14) || !cl(c, "ages") ? "wide" : "";
+    const facts = [[T.date, whenText(c), longAges], [T.ages, cl(c, "ages"), longAges], [T.place, cl(c, "location"), "wide"], [T.fee, cl(c, "price"), "wide fee"], [T.format, cl(c, "format"), "wide"]].filter((r) => r[1]);
     const kv = [[T.included, cl(c, "includes")], [T.excluded, cl(c, "excludes")], [T.service, cl(c, "service_fee")]].filter((r) => r[1]);
     const hl = clHl(c).filter(Boolean);
     // the poster set, as on Instagram; the English page uses the English posters when there are any
@@ -128,6 +129,7 @@
     pager.hidden = pages < 2;
     pager.innerHTML = pages < 2 ? "" : `<button class="pg-btn" data-page="${page - 1}" aria-label="${T.prev}"${page === 0 ? " disabled" : ""}>←</button>`
       + Array.from({ length: pages }, (_, i) => `<button class="pg-num${i === page ? " on" : ""}" data-page="${i}"${i === page ? ' aria-current="page"' : ""}>${i + 1}</button>`).join("")
+      + `<span class="pg-count">${page + 1} / ${pages}</span>`
       + `<button class="pg-btn" data-page="${page + 1}" aria-label="${T.next}"${page === pages - 1 ? " disabled" : ""}>→</button>`;
   }
   function renderCamps() {
@@ -141,10 +143,10 @@
     } else {
       const cities = CITIES.filter((k) => camps.some((c) => cityOf(c) === k));
       root.innerHTML = `
-        ${cities.length > 1 ? `<div class="filters reveal" role="group" aria-label="${T.filterAria}"><button class="chip${city ? "" : " on"}" data-city="">${T.all} ${camps.length}</button>${cities.map((k) => `<button class="chip${city === k ? " on" : ""}" data-city="${k}">${cityLabel(k)}</button>`).join("")}</div>` : ""}
-        <div class="clist reveal" id="campList"></div>
+        ${cities.length > 1 ? `<div class="filters" role="group" aria-label="${T.filterAria}"><button class="chip${city ? "" : " on"}" data-city="">${T.all} ${camps.length}</button>${cities.map((k) => `<button class="chip${city === k ? " on" : ""}" data-city="${k}">${cityLabel(k)}</button>`).join("")}</div>` : ""}
+        <div class="clist" id="campList"></div>
         <nav class="pager" id="campPager" aria-label="${T.pageAria}" hidden></nav>
-        <p class="clist-note reveal">${T.note}</p>`;
+        <p class="clist-note">${T.note}</p>`;
       drawList();
     }
     observe(root);
