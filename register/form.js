@@ -46,9 +46,9 @@
     return v;
   }
 
-  function fieldHTML(f, n) {
+  function fieldHTML(f, n, showOpt) {
     const id = `f_${f.key}`;
-    const req = f.required ? `<span class="req" aria-hidden="true">*</span>` : `<span class="opt">选填 Optional</span>`;
+    const req = f.required ? `<span class="req" aria-hidden="true">*</span>` : showOpt ? `<span class="opt">选填 Optional</span>` : "";
     const label = `<span class="lab-zh">${n}. ${esc(f.zh)}</span>${req}<span class="lab-en">${esc(f.en)}</span>`;
     const hint = f.hint ? `<p class="hint">${esc(f.hint)}</p>` : "";
     const err = `<p class="err" id="${id}_err" role="alert"></p>`;
@@ -205,10 +205,11 @@
   // Render the form into `root`. Returns a controller.
   function render(root, form, values = {}, opts = {}) {
     let n = 0;
+    const showOpt = form.fields.some((f) => f.required);
     root.innerHTML = form.sections.map((s, i) => `
       <section class="card sec">
         <h2>${"一二三四五六七八九十"[i] || i + 1}、${esc(s.zh)} <small>${esc(s.en)}</small></h2>
-        <div class="grid">${s.fields.map((f) => fieldHTML(f, f.sameNo ? n : ++n)).join("")}</div>
+        <div class="grid">${s.fields.map((f) => fieldHTML(f, f.sameNo ? n : ++n, showOpt)).join("")}</div>
       </section>`).join("");
 
     const changed = () => opts.onChange && opts.onChange();

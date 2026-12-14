@@ -14,7 +14,7 @@
           "type": "text",
           "zh": "中文姓名",
           "en": "Chinese Name",
-          "required": true,
+          "required": false,
           "max": 40
         },
         {
@@ -22,7 +22,7 @@
           "type": "text",
           "zh": "英文姓名",
           "en": "English Name",
-          "required": true,
+          "required": false,
           "max": 80,
           "hint": "英文名或护照上的拼音 / English name or passport spelling, e.g. Hudson"
         },
@@ -31,7 +31,7 @@
           "type": "radio",
           "zh": "性别",
           "en": "Gender",
-          "required": true,
+          "required": false,
           "options": [
             {
               "value": "male",
@@ -52,7 +52,7 @@
           "type": "date",
           "zh": "出生日期",
           "en": "Date of Birth",
-          "required": true,
+          "required": false,
           "min": "1990-01-01",
           "maxDate": "today"
         },
@@ -61,7 +61,7 @@
           "type": "text",
           "zh": "国籍",
           "en": "Nationality",
-          "required": true,
+          "required": false,
           "default": "中国",
           "max": 40
         },
@@ -70,7 +70,7 @@
           "type": "text",
           "zh": "护照号码",
           "en": "Passport Number",
-          "required": true,
+          "required": false,
           "upper": true,
           "pattern": "^[A-Za-z0-9]{5,20}$",
           "patternMsg": "护照号码只含字母和数字 / Letters and numbers only",
@@ -81,7 +81,7 @@
           "type": "tel",
           "zh": "联系电话",
           "en": "Phone Number",
-          "required": true,
+          "required": false,
           "pattern": "^[+0-9][0-9 \\-]{6,19}$",
           "patternMsg": "请填写正确的电话号码 / Enter a valid phone number",
           "hint": "中国手机号直接填 11 位 / 11-digit China mobile is fine"
@@ -91,7 +91,7 @@
           "type": "email",
           "zh": "电子邮箱",
           "en": "Email Address",
-          "required": true,
+          "required": false,
           "hint": "QQ 邮箱也可以 / QQ Mail is fine"
         },
         {
@@ -99,7 +99,7 @@
           "type": "textarea",
           "zh": "居住地址",
           "en": "Residential Address",
-          "required": true,
+          "required": false,
           "max": 300
         },
         {
@@ -108,7 +108,7 @@
           "zh": "身高",
           "en": "Height",
           "unit": "cm",
-          "required": true,
+          "required": false,
           "minNum": 60,
           "maxNum": 220,
           "half": true
@@ -120,7 +120,7 @@
           "zh": "体重",
           "en": "Weight",
           "unit": "kg",
-          "required": true,
+          "required": false,
           "minNum": 8,
           "maxNum": 150,
           "half": true
@@ -131,7 +131,7 @@
           "zh": "肩宽",
           "en": "Shoulder Width",
           "unit": "cm",
-          "required": true,
+          "required": false,
           "minNum": 15,
           "maxNum": 70,
           "hint": "用于校服尺码，量左右肩峰之间的距离 / For uniform size: measure from shoulder tip to shoulder tip"
@@ -141,7 +141,7 @@
           "type": "text",
           "zh": "目前就读学校名称",
           "en": "Current School Name",
-          "required": true,
+          "required": false,
           "max": 120
         },
         {
@@ -149,7 +149,7 @@
           "type": "text",
           "zh": "目前就读年级",
           "en": "Current Grade",
-          "required": true,
+          "required": false,
           "max": 40,
           "hint": "例 / e.g. 大班、三年级"
         }
@@ -164,7 +164,7 @@
           "type": "text",
           "zh": "姓名",
           "en": "Full Name",
-          "required": true,
+          "required": false,
           "max": 60
         },
         {
@@ -172,7 +172,7 @@
           "type": "tel",
           "zh": "联系电话",
           "en": "Phone Number",
-          "required": true,
+          "required": false,
           "pattern": "^[+0-9][0-9 \\-]{6,19}$",
           "patternMsg": "请填写正确的电话号码 / Enter a valid phone number"
         },
@@ -181,7 +181,7 @@
           "type": "text",
           "zh": "与学生的关系",
           "en": "Relationship to Student",
-          "required": true,
+          "required": false,
           "max": 30,
           "hint": "例 / e.g. 母亲"
         },
@@ -190,7 +190,7 @@
           "type": "text",
           "zh": "护照号码",
           "en": "Passport Number",
-          "required": true,
+          "required": false,
           "upper": true,
           "pattern": "^[A-Za-z0-9]{5,20}$",
           "patternMsg": "护照号码只含字母和数字 / Letters and numbers only",
@@ -201,7 +201,7 @@
           "type": "email",
           "zh": "电子邮箱",
           "en": "Email Address",
-          "required": true
+          "required": false
         }
       ]
     },
@@ -214,7 +214,7 @@
           "type": "text",
           "zh": "申请课程名称",
           "en": "Course Applied For",
-          "required": true,
+          "required": false,
           "max": 160,
           "hint": "请填写营地或学校名称 / Type the camp or school name, e.g. Oak Meadow 插班"
         },
@@ -286,37 +286,6 @@
       ]
     },
     {
-      "zh": "证件资料",
-      "en": "Documents",
-      "fields": [
-        {
-          "key": "passport_copy",
-          "type": "image",
-          "zh": "学生护照资料页照片",
-          "en": "Student Passport Copy",
-          "required": true,
-          "hint": "拍清楚有照片的那一页，四角完整、无反光 / The photo page, all four corners, no glare"
-        },
-        {
-          "key": "id_photo",
-          "type": "image",
-          "zh": "学生证件照片（身份证正面）",
-          "en": "Student ID Photo (ID card, front)",
-          "required": true,
-          "hint": "拍身份证正面，四角完整；没有身份证可上传户口本本人页 / Front of the ID card, all four corners; no ID card: household register page"
-        },
-        {
-          "key": "id_photo_back",
-          "sameNo": true,
-          "type": "image",
-          "zh": "身份证背面",
-          "en": "ID card, back",
-          "required": false,
-          "hint": "有身份证请上传背面 / Back of the ID card, if any"
-        }
-      ]
-    },
-    {
       "zh": "健康及其他信息",
       "en": "Health and Other Information",
       "fields": [
@@ -325,7 +294,7 @@
           "type": "textarea",
           "zh": "您的孩子是否有食物过敏或其他特殊饮食要求？",
           "en": "Does your child have any food allergies or special dietary requirements?",
-          "required": true,
+          "required": false,
           "max": 600,
           "hint": "没有请填“无” / Write “无” if none"
         },
@@ -334,7 +303,7 @@
           "type": "textarea",
           "zh": "您的孩子是否有任何需要特别注意的健康或医疗状况？",
           "en": "Does your child have any health or medical conditions we should be aware of?",
-          "required": true,
+          "required": false,
           "max": 600,
           "hint": "没有请填“无” / Write “无” if none"
         },
@@ -343,7 +312,7 @@
           "type": "radio",
           "zh": "您的孩子会游泳吗？",
           "en": "Can your child swim?",
-          "required": true,
+          "required": false,
           "options": "yesno"
         }
       ]
@@ -357,7 +326,7 @@
           "type": "signature",
           "zh": "家长 / 监护人签名",
           "en": "Parent / Guardian Signature",
-          "required": true,
+          "required": false,
           "hint": "用手指在框内签名 / Sign with your finger in the box"
         },
         {
@@ -366,7 +335,7 @@
           "type": "date",
           "zh": "日期",
           "en": "Date",
-          "required": true,
+          "required": false,
           "prefill": "today"
         }
       ]

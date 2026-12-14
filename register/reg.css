@@ -102,3 +102,8 @@ h1 small { display: block; font-size: 15px; margin-top: 2px; }
 .tick { width: 56px; height: 56px; border-radius: 50%; background: var(--jade); color: #fff; display: grid; place-items: center; font-size: 30px; margin: 0 auto 8px; }
 .ref { font-size: 26px; font-weight: 700; letter-spacing: .06em; color: var(--deep-gold); margin: 0 0 14px; user-select: all; }
 .done p { font-size: 15px; }
+
+.privacy h2 { font-size: 16px; margin: 0 0 8px; }
+.privacy ul { margin: 0; padding-left: 18px; font-size: 14px; }
+.privacy li { margin: 0 0 6px; }
+.privacy .en { display: block; }

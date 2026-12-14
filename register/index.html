@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex">
   <title>在线报名 Online Registration · 达成教育 Straight Education</title>
   <link rel="icon" href="../assets/favicon.png">
-  <link rel="stylesheet" href="reg.css?v=2">
+  <link rel="stylesheet" href="reg.css?v=3">
 </head>
 <body>
   <header class="top">
@@ -22,12 +22,20 @@
         <h1>在线报名 <small>Online registration</small></h1>
         <p>填写约 10 分钟。可以中途离开，已填内容会保存在本手机。<br><span class="en">About 10 minutes. Your answers are saved on this phone if you leave.</span></p>
       </div>
-      <p class="note">带 <span class="req">*</span> 为必填。请按护照信息填写。<span class="en">Fields with * are required. Use passport details.</span></p>
+      <div class="card privacy">
+        <h2>资料安全说明 <small>Your privacy</small></h2>
+        <ul>
+          <li><strong>本系统中的报名资料会在提交 6 个月后自动永久删除。</strong><span class="en">Your answers and signature are permanently deleted from this system 6 months after you submit.</span></li>
+          <li>资料仅用于办理报名及入营手续。<span class="en">Used only for registration and arrival.</span></li>
+          <li>仅达成教育授权工作人员可查看，并只提供给您所报的学校/营地。<span class="en">Only authorised Straight Education staff can view it, and it is shared only with your chosen school or camp.</span></li>
+        </ul>
+      </div>
+      <p class="note">所有题目均为选填，请尽量按护照信息填写。<span class="en">All questions are optional. Where you can, use passport details.</span></p>
       <form id="form" novalidate></form>
       <div class="card consent">
         <label class="check"><input type="checkbox" id="agree">
-          <span>我确认以上信息真实准确，并同意达成教育为办理报名、签证及入营手续，将这些资料（含护照信息）提供给所报学校/营地。<br>
-          <span class="en">I confirm the information is true, and I agree that Straight Education may share it (including passport details) with the chosen school or camp to process registration, visa and arrival.</span></span></label>
+          <span>我确认以上信息真实准确，并同意达成教育为办理报名及入营手续，将这些资料（含护照信息）提供给所报学校/营地。本系统中的资料在提交 6 个月后删除。<br>
+          <span class="en">I confirm the information is true, and I agree that Straight Education may share it (including passport details) with the chosen school or camp to process registration and arrival. It is deleted from this system 6 months after submission.</span></span></label>
         <p class="err" id="agreeErr" role="alert"></p>
       </div>
       <div class="submit-bar">
@@ -55,7 +63,7 @@
   <footer class="foot">达成教育 Straight Education · STRAIGHT EDUCATION SERVICES (202603229335)</footer>
 
   <script src="config.js?v=2"></script>
-  <script src="form.js?v=2"></script>
+  <script src="form.js?v=3"></script>
   <script src="app.js?v=2"></script>
 </body>
 </html>
