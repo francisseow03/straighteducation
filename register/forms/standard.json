@@ -286,6 +286,20 @@
       ]
     },
     {
+      "zh": "证件资料",
+      "en": "Documents",
+      "fields": [
+        {
+          "key": "passport_copy",
+          "type": "image",
+          "zh": "学生护照资料页照片",
+          "en": "Student Passport Copy",
+          "required": false,
+          "hint": "拍清楚有照片的那一页，四角完整、无反光 / The photo page, all four corners, no glare"
+        }
+      ]
+    },
+    {
       "zh": "健康及其他信息",
       "en": "Health and Other Information",
       "fields": [
