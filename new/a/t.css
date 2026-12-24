@@ -92,3 +92,17 @@ summary{padding-top:14px;padding-bottom:14px}.en .ca .n{width:auto;margin-bottom
 .en h1 .k{white-space:nowrap}
 @media(max-width:759px){.en .nu th{white-space:normal}.en .nu td,.en .nu th{padding-right:8px}}
 @media(max-width:380px){.en .nu{font-size:14px}}
+@media(max-width:759px){.ca span.np{font-size:14px;padding:0 4px}}
+/* long English camp names, and the menu on tablets */
+.en .he h1.l.xl{font-size:min(4.4vw,10.5vh);line-height:1.14}.en .he.sp h1.l.xl{font-size:min(3.3vw,9vh)}
+@media(max-width:759px){.en .he h1.l.xl,.en .he.sp h1.l.xl,.en .he.gu h1.l.xl{font-size:clamp(25px,7vw,31px);line-height:1.18}.en .cd b .k,.en .gr b{white-space:normal}}
+@media(min-width:760px) and (max-width:1000px){header{gap:18px;font-size:15.5px}header a{white-space:nowrap}header .d:nth-of-type(2){display:none}}
+@media(min-width:760px) and (max-width:1100px){.en .nu{font-size:15px}.ca td{overflow-wrap:anywhere}.ca .n{width:27%}}
+@media(max-width:759px){footer nav a{white-space:normal;line-height:1.35;padding:6px 0}}
+@media(min-width:760px){.en .he.sp h1.l.xl{font-size:min(2.9vw,8vh)}}
+nobr{white-space:nowrap}:lang(zh) h2{text-wrap:balance}
+@media(max-width:759px){.nu td:nth-child(2):not(:last-child){min-width:0}.nu th,.nu td{padding-right:8px}.nu td:last-child{padding-right:0}}
+@media(min-width:760px) and (max-width:1100px){td nobr,.su nobr{white-space:normal}.he .su .k{white-space:normal}.ld{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.ld .k{white-space:normal}}
+@media(max-width:759px){.en .nu td:nth-child(2):nth-last-child(3){width:38%}.nu th:nth-child(4),.nu td:nth-child(4){font-size:14px}}
+.sr li+li{margin-top:10px}
+@media(min-width:760px) and (max-width:1100px){.ca .n nobr{white-space:normal}.en .he.sp h1.l.xl{font-size:24px}}
