@@ -75,3 +75,20 @@ footer nav{columns:2;column-gap:24px}footer nav a{break-inside:avoid}
 @media(max-width:759px){.fe td,.he .su .k{white-space:normal}.fe th{white-space:nowrap}.fe td{overflow-wrap:anywhere}}
 .he.gu .full,.full{display:block;margin:6px 0 0}
 @media(max-width:759px){.bo .fe th{white-space:normal;padding-right:18px}.bo .fe tr td:last-child{white-space:normal}}
+
+/* English type: Latin letters need less line height, tighter widths and clearer gaps than Chinese */
+.en{line-height:1.6}.en h1,.en h2,.en h3,.en .cd b,.en .ca .n a,.en .pk b{text-wrap:balance}.en .he p.su{margin-top:22px;line-height:1.5}.en .he .bt{margin-top:30px}.en .ld p.r{font-size:42px;line-height:1.28}.en .ld.one p.r{font-size:29px;line-height:1.48}
+.cd b+i,.cd i+i{margin-top:4px}.cd i{display:block}.en .ca .n{width:31%}.en .ca td{line-height:1.5}.en .ac .hh,.en .li>h2{margin-bottom:28px}.li .cd.two{padding-top:72px}
+@media(max-width:759px){.en{line-height:1.55}.en .he h1:not(.l){font-size:clamp(36px,11vw,50px);line-height:1.12}.en .he h1.l,.en .he.sp h1.l{line-height:1.16}.en .he p.su{margin-top:14px}.bc{margin-bottom:10px}
+.en .ld p.r{font-size:27px;line-height:1.34}.en .ld.one p.r{font-size:21px;line-height:1.52}.en .ld{padding:48px var(--p) 44px}
+summary{padding-top:14px;padding-bottom:14px}.en .ca .n{width:auto;margin-bottom:5px}.en .ca td{font-size:15.5px;line-height:1.48}.en .ca .n a{line-height:1.3}.en .cd b{line-height:1.3}.cd{align-items:start}.cd a{grid-template-rows:auto auto 1fr}.cd span{grid-row:1/4}.cd b,.cd i{align-self:start}.cd i{font-size:15.5px;line-height:1.48}.cd.two a{grid-template-rows:none}.cd.two b{align-self:center;grid-row:1/4}
+.li .cd.two{padding-top:20px}.cd a:first-child{border-top:0}.en .ac .hh,.en .li>h2{margin-bottom:14px}.se>h2{padding-bottom:4px}
+.en .nu{font-size:15px}.en .nu td,.en .nu th{padding-right:10px}.en .nu td:last-child,.en .nu th:last-child{padding-right:0}.ca span.np{font-size:16px;padding:0 8px}.en footer h2{line-height:1.2;margin-bottom:18px}footer .so{gap:4px 14px;margin-bottom:24px}footer .so a{font-size:15px}}
+.en .ca .n a,.en .pk b{display:block}.he.gu .go:not(.o){background:#2F2B28;color:#FAF1E4}.en .cd i:not(:first-of-type){margin-top:0}
+@media(max-width:759px){.en .he.gu.no h1:not(.l){font-size:clamp(32px,9.6vw,44px)}.en .he .su .k{display:inline-block;max-width:100%}.en .nu td:last-child{white-space:nowrap}}
+.en .k{white-space:normal}
+@media(max-width:759px){.he.gu.no h1,.he.gu.no h1.l,.en .he.gu.no h1,.en .he.gu.no h1.l,.en .he.gu.no h1:not(.l),:lang(zh) .he.gu.no h1:not(.l){font-size:clamp(32px,9.6vw,44px)}.he .su .k{display:inline-block;max-width:100%}}
+@media(max-width:759px){.en .nu td:last-child{white-space:normal}.ld .k{display:inline-block;max-width:100%;white-space:normal}.en .ld .k{display:inline}}
+.en h1 .k{white-space:nowrap}
+@media(max-width:759px){.en .nu th{white-space:normal}.en .nu td,.en .nu th{padding-right:8px}}
+@media(max-width:380px){.en .nu{font-size:14px}}
