@@ -1,5 +1,5 @@
 {
- "asked": null,
+ "asked": "2026-12-25T14:01:02.71146+00:00",
  "base": "",
  "live": true,
  "pages": {
@@ -79,6 +79,15 @@
    ]
   },
   {
+   "id": "7d1616d1-3b44-4531-9587-949e8a4c48e7",
+   "name": "Teems ISP Activate 12 月圣诞营",
+   "missing": [
+    "页面地址",
+    "城市",
+    "年龄"
+   ]
+  },
+  {
    "id": "0f9c67b2-1f11-4ae1-a814-4d32a3fb167f",
    "name": "Straits 国际学校槟城冬季交流计划",
    "missing": [
@@ -131,10 +140,28 @@
    ]
   },
   {
+   "id": "6fdaecd0-9d33-4ff0-8bcd-1f28c4a2d32c",
+   "name": "HEI 冰雪冬令营 Frosty Fun",
+   "missing": [
+    "页面地址",
+    "城市",
+    "年龄"
+   ]
+  },
+  {
    "id": "40996143-c19d-4181-98b3-829ed362779c",
    "name": "森林城国际学校 × PRIMECAMP 冬令营",
    "missing": [
     "价格（中文和英文）"
+   ]
+  },
+  {
+   "id": "e144e0c3-e2b1-4430-9a9b-87038ee5fa6a",
+   "name": "Seri Botani 国际学校英语营",
+   "missing": [
+    "页面地址",
+    "城市",
+    "年龄"
    ]
   },
   {
@@ -149,6 +176,15 @@
    "name": "Green Camp Bali 巴厘岛冬令营",
    "missing": [
     "日期"
+   ]
+  },
+  {
+   "id": "2f7186f4-d4b3-4540-9078-58c09c43309c",
+   "name": "Montigo 巴淡岛亲子营",
+   "missing": [
+    "页面地址",
+    "城市",
+    "年龄"
    ]
   },
   {
