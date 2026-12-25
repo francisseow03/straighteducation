@@ -74,6 +74,7 @@
 
   async function load() {
     state = await call("all");
+    await SEPages.site();
     renderList();
     fillSocial();
   }
@@ -90,15 +91,16 @@
   const range = (c) => [c.start_date, c.end_date].filter(Boolean).map((d) => d.replaceAll("-", ".")).join(" — ");
   function renderList() {
     const el = $("#campList");
+    SEPages.bar(state.camps);
     if (!state.camps.length) { el.innerHTML = `<div class="empty">还没有营期。点击「新增营期」添加第一期。</div>`; return; }
     el.innerHTML = state.camps.map((c) => {
       const [label, tone] = STATUS[c.status] || STATUS.open;
       return `
       <div class="row">
-        <div class="th">${c.image_url ? `<img src="${esc(c.image_url)}" alt="">` : `<img class="ph" src="assets/icon-dark.png" alt="">`}</div>
+        <div class="th">${SEPages.thumb(c) ? `<img src="${esc(SEPages.thumb(c))}" alt="" loading="lazy">` : `<img class="ph" src="assets/icon-dark.png" alt="">`}</div>
         <div>
           <h3>${esc(c.title)}</h3>
-          <div class="sub"><span class="chip mini ${tone}">${label}</span>${c.published ? "" : `<span class="chip mini">未显示</span>`}<span>${esc(range(c))}</span><span>排序 ${c.sort}</span></div>
+          <div class="sub"><span class="chip mini ${tone}">${label}</span>${c.published ? "" : `<span class="chip mini">未显示</span>`}<span>${esc(range(c))}</span><span>排序 ${c.sort}</span></div>${SEPages.line(c, state.camps)}
         </div>
         <div class="acts">
           <button class="sm" data-edit="${c.id}">编辑</button>
@@ -121,6 +123,12 @@
       if (!confirm(`删除「${c.title}」？此操作无法撤销。`)) return;
       try { await call("delete_camp", { id: c.id }); await load(); toast("已删除"); } catch (err) { toast(err.message); }
     }
+  };
+  $("#pubBtn").onclick = async (e) => {
+    const n = state.camps.filter((c) => c.published).length;
+    if (!confirm(`把现在的 ${n} 个营期发布到网站？`)) return;
+    e.target.disabled = true;
+    try { const d = await call("publish"); SEPages.asked(d.asked); await load(); toast("已送出，网站正在更新"); } catch (err) { e.target.disabled = false; toast(err.message); }
   };
   $("#newCamp").onclick = () => openEditor(null);
   $("#backBtn").onclick = $("#cancelBtn").onclick = () => show("camps");
@@ -161,6 +169,7 @@
     $("#campMsg").textContent = "";
     setCover(editing.image_url);
     renderGal();
+    SEPages.open(editing, state.camps, upload, toast);
     show("edit");
   }
 
@@ -194,6 +203,8 @@
       image_url: editing.image_url || "",
       gallery: editing.gallery || [],
     };
+    SEPages.save(camp);
+    if (!camp.title) return msg(m, "请先填中文名称。");
     if (camp.start_date && camp.end_date && camp.end_date < camp.start_date) return msg(m, "结束日期早于开始日期。");
     msg(m, "保存中…", true);
     try {

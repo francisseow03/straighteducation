@@ -1,0 +1,47 @@
+# Builds the camp, city, type and guide pages after someone presses Publish in the admin.
+name: pages
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"   # was Publish pressed?
+    - cron: "7 16 * * *"     # 00:07 in Malaysia: camps that ended yesterday move to "ended"
+permissions:
+  contents: write
+  pages: write
+concurrency: pages
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      FEED: https://nstlufadtuqhmdfyzgwo.supabase.co/functions/v1/straight-edu?pages=1
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Anything new to publish?
+        id: look
+        run: |
+          curl -fsS --retry 3 "$FEED" -o /tmp/feed.json
+          B=$(jq -r .base _builder/config.json); S=".$B/a/status.json"
+          cp "$S" /tmp/before.json 2>/dev/null || echo '{}' > /tmp/before.json
+          NEW=$(jq -r '.publish.asked // ""' /tmp/feed.json); OLD=$(jq -r '.asked // ""' /tmp/before.json)
+          if [ -z "$NEW" ]; then echo "go=no" >> "$GITHUB_OUTPUT"
+          elif [ "$NEW" != "$OLD" ] || [ "${{ github.event.schedule }}" != "*/15 * * * *" ]; then echo "go=yes" >> "$GITHUB_OUTPUT"
+          else echo "go=no" >> "$GITHUB_OUTPUT"; fi
+      - name: Build and check
+        if: steps.look.outputs.go == 'yes'
+        run: |
+          pip install --quiet pillow numpy onnxruntime opencv-python-headless   # the last three make small photos sharper (upscale.py)
+          python3 _builder/build.py --feed /tmp/feed.json --out .
+          python3 _builder/check.py --out . --before /tmp/before.json
+      - name: Put it on the website
+        if: steps.look.outputs.go == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A .
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Update camp pages"
+          git pull -q --rebase && git push -q
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"   # a push made by the robot does not refresh the website by itself

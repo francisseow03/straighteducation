@@ -73,10 +73,22 @@
   .en-box { border: 1.5px solid var(--ink-14); padding: 14px 18px; background: var(--card); }
   .en-box summary { cursor: pointer; font-weight: 500; }
   .tip { background: var(--jade-mist); padding: 14px 18px; font-size: 14px; color: var(--jade); margin-bottom: 22px; }
+  .pub { display: grid; grid-template-columns: 1fr auto; gap: 8px 24px; align-items: center; background: var(--card); border: 1.5px solid var(--ink); padding: 18px 20px; margin-bottom: 26px; }
+  .pub b { font-size: 18px; } .pub p { margin: 4px 0 0; } .pub .btn[disabled] { opacity: .45; cursor: default; }
+  .row .pg { margin-top: 6px; font-size: 15px; } .row .pg.no { color: var(--clay); } .row .pg a { text-decoration: underline; text-underline-offset: 4px; }
+  .need { grid-column: 1 / -1; padding: 14px 18px; border: 1.5px solid var(--ink); background: var(--card); position: sticky; top: 0; z-index: 5; }
+  .need.no { border-color: var(--clay); }
+  .pf { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 20px 22px; } .pf .full { grid-column: 1 / -1; }
+  .pf h3 { grid-column: 1 / -1; font-size: 20px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--ink-14); }
+  .form .field { align-content: start; }
+  .pf textarea { min-height: 116px; } .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .ph3 { display: grid; grid-template-columns: 150px 1fr 1fr auto; gap: 14px; align-items: center; margin-bottom: 12px; } .ph3 img { width: 150px; aspect-ratio: 4/3; object-fit: cover; background: var(--sand); }
+  .crop { width: 100%; max-width: 460px; aspect-ratio: 16/9; background: var(--sand); overflow: hidden; cursor: crosshair; } .crop img { width: 100%; height: 100%; object-fit: cover; display: block; }
   [hidden] { display: none !important; }
 
   @media (max-width: 680px) {
-    .form { grid-template-columns: 1fr; }
+    .form, .pf, .pub { grid-template-columns: 1fr; }
+    .ph3 { grid-template-columns: 96px 1fr; } .ph3 img { width: 96px; grid-row: 1 / 4; } .ph3 .field, .ph3 button { grid-column: 2; }
     .row { grid-template-columns: 64px 1fr; }
     .row .th { width: 64px; }
     .row .acts { grid-column: 1 / -1; }
@@ -136,6 +148,7 @@
     <!-- camps list -->
     <div data-panel="camps">
       <div class="bar"><h2>营期</h2><button class="btn" id="newCamp">+ 新增营期</button></div>
+      <div class="pub"><div><b id="pubHead">正在查看网站…</b><p id="pubText"></p></div><button class="btn" id="pubBtn" disabled>发布网站</button></div>
       <p class="tip">最上面（排序数字最小）且未结束的营期，会作为「最新营期」显示在首页顶部。结束日期过后会自动显示为「已结束」。</p>
       <div class="list" id="campList"></div>
     </div>
@@ -144,6 +157,16 @@
     <div data-panel="edit" hidden>
       <div class="bar"><h2 id="editTitle">新增营期</h2><button class="sm" id="backBtn">← 返回列表</button></div>
       <form class="form" id="campForm">
+        <div class="need" id="need" role="status"></div>
+        <div class="pf" id="pf"></div>
+        <div class="field"><label for="fStart">开始日期</label><input class="input" id="fStart" type="date"></div>
+        <div class="field"><label for="fEnd">结束日期</label><input class="input" id="fEnd" type="date"></div>
+        <div class="field"><label for="fStatus">状态</label>
+          <select class="select" id="fStatus"><option value="open">报名中</option><option value="soon">即将开放</option><option value="full">已满额</option><option value="past">已结束</option></select>
+        </div>
+        <div class="field"><label for="fSort">排序</label><input class="input" id="fSort" type="number" value="0"><span class="hint">数字越小越靠前</span></div>
+        <div class="field" style="align-content:end"><label class="check"><input type="checkbox" id="fPub" checked> 在网站上显示</label></div>
+        <details class="full en-box" id="oldBox"><summary>现在的首页用的资料（可以不填，会照上面的内容自动填）</summary><div class="form" style="margin-top:18px">
         <div class="field full"><label>封面图片</label>
           <div class="upload"><div class="pv" id="coverPv">未选择</div>
             <div style="display:grid;gap:8px">
@@ -152,16 +175,11 @@
             </div>
           </div>
         </div>
-        <div class="field"><label for="fTitle">营期名称（中文）*</label><input class="input" id="fTitle" required maxlength="80" placeholder="例：2026 冬季国际学校体验营"></div>
+        <div class="field"><label for="fTitle">营期名称（中文）</label><input class="input" id="fTitle" maxlength="80" placeholder="例：2026 冬季国际学校体验营"></div>
         <div class="field"><label for="fTitleEn">英文名称</label><input class="input" id="fTitleEn" maxlength="80" placeholder="Winter School Camp 2026"></div>
-        <div class="field"><label for="fStart">开始日期</label><input class="input" id="fStart" type="date"></div>
-        <div class="field"><label for="fEnd">结束日期</label><input class="input" id="fEnd" type="date"></div>
         <div class="field"><label for="fLoc">地点</label><input class="input" id="fLoc" maxlength="60" placeholder="马来西亚 Malaysia"></div>
         <div class="field"><label for="fAges">适合年龄</label><input class="input" id="fAges" maxlength="40" placeholder="7–15 岁"></div>
         <div class="field"><label for="fPrice">费用</label><input class="input" id="fPrice" maxlength="60" placeholder="RM 6,800 / ¥ 11,400"></div>
-        <div class="field"><label for="fStatus">状态</label>
-          <select class="select" id="fStatus"><option value="open">报名中</option><option value="soon">即将开放</option><option value="full">已满额</option><option value="past">已结束</option></select>
-        </div>
         <div class="field full"><label for="fFormat">营期形式</label><input class="input" id="fFormat" maxlength="120" placeholder="例：日营 · 不含住宿 · 每日 08:45 入营，15:30 放学"><span class="hint">显示在首页最上方，家长第一眼会看到，例如是否住宿、每日时间。</span></div>
         <div class="field"><label for="fIncludes">费用包含</label><input class="input" id="fIncludes" maxlength="200" placeholder="例：午餐与茶点、营地纪念品、意外保险"></div>
         <div class="field"><label for="fExcludes">费用不含</label><input class="input" id="fExcludes" maxlength="200" placeholder="例：机票、签证、住宿、每日接送"></div>
@@ -186,8 +204,7 @@
           <div class="gal" id="gal"></div>
           <label class="sm file-btn" style="display:inline-flex;align-items:center;width:max-content">添加照片<input type="file" accept="image/*" id="galFile" multiple></label>
         </div>
-        <div class="field"><label for="fSort">排序</label><input class="input" id="fSort" type="number" value="0"><span class="hint">数字越小越靠前</span></div>
-        <div class="field" style="align-content:end"><label class="check"><input type="checkbox" id="fPub" checked> 在网站上显示</label></div>
+        </div></details>
         <div class="form-actions">
           <button class="btn" id="saveBtn">保存营期</button>
           <button type="button" class="btn ghost" id="cancelBtn">取消</button>
@@ -237,6 +254,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="config.js"></script>
+<script src="admin-pages.js"></script>
 <script src="admin.js"></script>
 </body>
 </html>
