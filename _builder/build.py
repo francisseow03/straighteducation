@@ -48,27 +48,28 @@ def load(c, n):
     m = re.search(r'¥\s*[\d,]+', c.get('service_fee') or ''); fee = [m[0], m[0]] if m else ['免费', 'Free'] if '免费' in (c.get('service_fee') or '') else ['', '']
     for i, (x_, o) in enumerate(((p.get('zh') or {}, c), (p.get('en') or {}, e))):
         z_ = i == 0; ref = lines(x_.get('refund')); H_ = a if z_ else b; ok = keep_ if len(a) == len(b) else [not OLD.search(q) for q in H_]
-        f['name'].append((x_.get('name') or re.split(r'\s*·\s*', o.get('title') or '')[0]).strip()); f['price'].append(clean(x_.get('price') or o.get('price'), z_)); f['age'].append(x_.get('age') or (agetext(lo, hi, z_) if lo is not None else clean(o.get('ages'), z_)))
+        f['name'].append((x_.get('name') or re.split(r'\s*·\s*', o.get('title') or '')[0]).strip()); f['price'].append(clean(x_.get('price') or o.get('price'), z_)); f['age'].append((x_.get('age') if lo is None or not re.search('请问|Ask us', x_.get('age') or '') else '') or (agetext(lo, hi, z_) if lo is not None else clean(o.get('ages'), z_)))
         fm = clean(o.get('format'), z_); fm = '' if OLD.search(fm) else fm; f['form'].append(fm); f['lead'].append((x_.get('lead') or '').strip()); f['hours'].append((x_.get('hours') or '').strip()); f['area'].append((x_.get('area') or clean(o.get('location'), z_)).strip())
         f['suits'].append(lines(x_.get('suits'))); f['schedule'].append(tables(x_.get('schedule'))); f['refund'].append(ref); f['faq'].append(questions(x_.get('faq')))
         f['hl'].append([clean(q, z_) for q, k in zip(H_, ok) if k and not (ref and REFUND.search(q))][:6])
         f['inc'].append(split_list(x_.get('inc') or clean(o.get('includes'), z_), z_)); f['exc'].append(split_list(x_.get('exc') or clean(o.get('excludes'), z_), z_))
         f['fees'].append([[q.strip() for q in l.split('|')][:2] for l in lines(x_.get('fees')) if '|' in l] or [[('价格', 'Price')[i], f['price'][i]]] + ([[('我们的报名费，一次', 'Our booking fee, once')[i], fee[i]]] if fee[i] else []))
-    return r | f | dict(where=f['area'], fee=fee)
+    ask = []  # what we do not know yet: the page says 'contact us' there
+    if not r['s'] and r['t'] != 'stay': ask.append('dates')
+    if not all(f['age']) or '请问' in f['age'][0]: ask.append('ages'); f['age'] = ['年龄请问我们', 'Ask us about ages']
+    if not all(re.search(r'\d', q) for q in f['price']) or re.search('[\u4e00-\u9fff]', f['price'][1]): ask.append('price'); f['price'] = ['价格请问我们', 'Ask us for the price']; f['fees'] = [[q for q in v if re.search(r'\d|免费|Free', q[1])] for v in f['fees']]
+    return r | f | dict(where=f['area'], fee=fee, ask=ask)
 _l = sorted(feed['camps'], key=lambda c: (c.get('sort') or 0, c['id'])); _s = [c.get('sort') or 0 for c in _l]
 rows = {n: load(c, n) for i, c in enumerate(_l) for n in [_s[i] if _s[i] > 0 and _s.count(_s[i]) == 1 else 10000 + i]}  # keeps its number, so a shared link stays right
 BY = {c['slug']: n for n, c in rows.items() if c['slug']}
 # ---------- which camps may have a page ----------
-WHY = dict(slug='页面地址', city='城市', name='名称（中文和英文）', dates='日期', ages='年龄', price='价格（中文和英文）', same='页面地址和别的营重复')
+WHY = dict(slug='页面地址', city='城市', name='名称（中文和英文）', same='页面地址和别的营重复')
 def missing(n):
     c = rows[n]; m = []
     if not re.fullmatch(r'[a-z0-9]+(-[a-z0-9]+)*', c['slug']) or re.search(r'20\d\d', c['slug']): m.append('slug')
     elif BY[c['slug']] != n: m.append('same')
     if c['c'] not in CN: m.append('city')
     if not all(c['name']) or re.search('[\u4e00-\u9fff]', c['name'][1]): m.append('name')
-    if not c['s'] and c['t'] != 'stay': m.append('dates')
-    if c['lo'] is None: m.append('ages')
-    if not all(re.search(r'\d', p) for p in c['price']) or re.search('[\u4e00-\u9fff]', c['price'][1]): m.append('price')
     return m
 PAGES = {}
 for n in rows:
@@ -212,7 +213,7 @@ END = f'<script src="/a/t.js?{V}" defer></script></body></html>'
 body = lambda cls='', end='': f'<body class="{"" if z else "en"} {cls}"{f" data-end={end}" if end else ""}>'
 def keep(s):  # titles break between words, never inside one
     if not z: return re.sub('(Chiang Mai|Kuala Lumpur|Hong Kong|[Ss]hort-[Tt]erm|Full-Day)', r'<span class="k">\1</span>', E(s))
-    return re.sub(r'(（[^）]*）|自然日营|营地|森林|圣诞冬令营|圣诞营|冬令营|冬季营|夏令营|假期营|低龄营|国际学校|国际幼儿园|语言学校|语言中心|小学部|清迈|普林|蒙特|曼谷|吉隆坡|普吉岛|新加坡|香港|伦敦|冬季|短期插班|插班|要多少钱？|哪个城市？|怎么报名？|什么签证？|几岁可以去？|英语要多好？|海外|联合举办的|亲子|双语|英华|[A-Za-z][A-Za-z ]*[A-Za-z])', r'<span class="k">\1</span>', E(s))
+    return re.sub(r'(（[^）]*）|线上课程|长期课程|线上|一对一|自然日营|营地|森林|圣诞冬令营|圣诞营|冬令营|冬季营|夏令营|假期营|低龄营|国际学校|国际幼儿园|语言学校|语言中心|小学部|清迈|普林|蒙特|曼谷|吉隆坡|普吉岛|新加坡|香港|伦敦|冬季|短期插班|插班|要多少钱？|哪个城市？|怎么报名？|什么签证？|几岁可以去？|英语要多好？|海外|联合举办的|亲子|双语|英华|[A-Za-z][A-Za-z ]*[A-Za-z])', r'<span class="k">\1</span>', E(s))
 def phr(s):  # lines break after punctuation only
     if z: return ''.join(f'<span class="k">{x(q)}</span>' for q in re.findall('[^，。？、：]+[，。？、：]?', s))
     q = s.split(', '); return ' '.join(f'<span class="k">{x(a + ("," if i < len(q) - 1 else ""))}</span>' for i, a in enumerate(q))
@@ -223,33 +224,40 @@ def titled(a, b): return a if re.search(r'20\d\d', a) else a + ' ' + b if z else
 def camp(n, c=None, path=None):
     c = c or rows[n]; path = path or f'/camps/{c["slug"]}/'; nm = t(c['name']); y = year(c); ck = next((k for k, v in CON.items() if v['key'] == c['c']), None); ct = CON.get(ck); h = hero(c); f = not live_(c)
     k, pos = h or (None, ''); W, Hh = orig[key(k)] if k else (0, 0); lay = 'full' if W >= 1500 else 'split' if W >= 900 and Hh >= 500 else 'small' if k else 'none'  # a small photo is never stretched
-    title = f'{nm} {y}：日期、费用、年龄 | 达成教育' if z else f'{nm} {y}: dates, fees and ages | Straight Education'; L = {q: t(c[q]) for q in ('suits', 'schedule', 'hl', 'inc', 'exc', 'fees', 'refund', 'faq', 'lead', 'form', 'hours', 'area')}
+    ask = c['ask']; kn = [w for k_, w in (('dates', ('日期', 'dates')), ('price', ('费用', 'fees')), ('ages', ('年龄', 'ages'))) if k_ not in ask] or [('介绍', 'about')]; both = lambda W, i: '、'.join(w[0] for w in W) if i == 0 else ' and '.join([', '.join(w[1] for w in W[:-1])] * (len(W) > 1) + [W[-1][1]])
+    title = f'{nm} {y}：{both(kn, 0)} | 达成教育' if z else f'{nm} {y}: {both(kn, 1)} | Straight Education'; L = {q: t(c[q]) for q in ('suits', 'schedule', 'hl', 'inc', 'exc', 'fees', 'refund', 'faq', 'lead', 'form', 'hours', 'area')}
     rest = [w for w, v in ((('适合谁', 'who it suits'), L['suits']), (('每日安排', 'the daily schedule'), L['schedule']), (('费用包含什么', 'what is included'), L['inc']), (('退款规则', 'the refund rules'), L['refund'])) if v]
-    ds = desc(c['name'], when(c, True), c['age'], c['price'], c['hours']) + (('、'.join(w[0] for w in rest) + '，一页看完。' if z else ' With ' + ', '.join(w[1] for w in rest) + '.') if rest else '')
+    ds = desc(c['name'], '' if 'dates' in ask else when(c, True), '' if 'ages' in ask else c['age'], '' if 'price' in ask else c['price'], c['hours']) + (('、'.join(w[0] for w in rest) + '，一页看完。' if z else ' With ' + ', '.join(w[1] for w in rest) + '.') if rest else '')
+    uk = [w for k_, w in (('dates', ('日期', 'dates')), ('ages', ('适合的年龄', 'ages')), ('price', ('价格', 'price'))) if k_ in ask]
+    uz = '和'.join('、'.join(w[0] for w in W) for W in (uk[:-1], uk[-1:]) if W)
+    if uk: ds += f'{uz}请联系我们了解。' if z else f' Contact us for the {both(uk, 1)}.'
+    more = lambda k_, w, e, v: f'<a class="ok" href="{wa(f"你好，我想了解{nm}的{w}。", f"Hello, I would like to ask about {nm}: {e}.")}" target="_blank" rel="noopener">{x(("联系我们了解更多", "Contact us to find out more"))}</a>' if k_ in ask else v
     B = [(('首页', 'Home'), '/')] + ([(ct['name'], f'/{ck}/')] if ct else [(TYPES[c['t']]['name'], f"/{TYPES[c['t']]['slug']}/")] if c['t'] in TON else []) + [(c['name'], path)]; bc, bl = crumbs(B)
     m1, m2 = wa(f'你好，我想了解{nm}。', f'Hello, I would like to ask about {nm}.'), wa(f'你好，我想了解{nm}明年的营期。', f'Hello, I would like to ask about next year’s dates for {nm}.')
     ev = {'@context': 'https://schema.org', '@type': 'EducationEvent', 'name': nm, 'startDate': c['s'], 'endDate': c['e'], 'eventAttendanceMode': 'https://schema.org/OfflineEventAttendanceMode', 'location': {'@type': 'Place', 'name': L['area'] or CN[c['c']], 'address': c['addr'] or L['area'] or CN[c['c']]}, 'image': share(k, pos), 'description': ds, 'url': SITE + u(path)}
     ld = [bl] + ([ev] if c['s'] and c['e'] else []) + ([faq_ld(L['faq'])] if L['faq'] else [])
-    fl = ' '.join(f'<span class="k">{x(q)}</span>' for q in ((t(c['age']) + '，', when(c) + '，', t(c['price'])) if z else (t(c['age']) + ', ', when(c) + ', ', t(c['price'])))).replace('，</span> ', '，</span>').replace(', </span>', ',</span>')
+    fl = ' '.join(f'<span class="k">{x(q)}</span>' for q in ((t(c['age']) + '，', when(c) + '，', t(c['price'])) if z else (t(c['age']) + ', ', (when(c) if c['s'] or c['t'] == 'stay' else 'ask us for dates') + ', ', 'ask us for the price' if 'price' in ask else t(c['price'])))).replace('，</span> ', '，</span>').replace(', </span>', ',</span>')
     full_ = f'<span class="full">{x(("名额已满，可以排候补", "Fully booked, ask about the waiting list"))}</span>' if c['status'] == 'full' and not f else ''
     img = {'full': f'<div class="ph">{big(k, pos)}</div>', 'split': f'<div class="ph">{big(k, pos, "split")}</div>', 'small': f'<div class="pp">{big(k, pos, "small")}</div>', 'none': ''}[lay] if k else ''
     inner = f'''<div class="in">{bc}<h1{' class="l xl"' if not z and len(nm) > 44 else ' class="l"' if len(nm) > (13 if z else 26) else ''}>{keep(nm)}</h1><p class="su"><span class="ok">{fl}</span><span class="dn">{x(("这一季已经结束", "This season has ended"))}</span>{full_}</p><div class="bt"><a class="go ok" href="{m1}" target="_blank" rel="noopener">{x(('用 WhatsApp 问', 'Ask on WhatsApp'))}</a><a class="go dn" href="{m2}" target="_blank" rel="noopener">{x(('问明年的营期', 'Ask about next year'))}</a></div></div>'''
     p = head(path, title, ds, share(k, pos), ld) + body({'full': '', 'split': 'spl', 'small': 'gup', 'none': 'gup'}[lay], c['e'] or '') + header(path) + f'<main id="m"><section class="he{ {"full": "", "split": " sp", "small": " gu", "none": " gu no"}[lay]}">' + (inner + img if lay in ('small', 'none') else img + inner) + '</section>'
     lead = L['lead'] or L['form']; p += f'<section class="ld{"" if lead else " bare"}">' + (f'<p class="r">{phr(lead)}</p>' if lead else '') + '<dl>'
-    for a, b in ((('日期', 'Dates'), f'<span class="ok">{when(c, True)}</span><span class="dn">{x(("这一季已经结束", "This season has ended"))}</span>'), (('年龄', 'Ages'), x(c['age']).replace('Ages ', '')), (('价格', 'Price'), x(c['price'])), (('城市', 'City'), f'<a href="{u(f"/{ck}/")}">{x(ct["name"])}</a>' if ct else x((c['c'], CN[c['c']]))), (('时间', 'Hours'), x(L['hours']))): p += f'<div><dt>{x(a)}</dt><dd>{b}</dd></div>' if b else ''
-    p += '</dl></section>'; ph = [q for q in c['photos'] if q.get('src') and prep(q['src']) and q['src'] not in bad]
+    for a, b in ((('日期', 'Dates'), more('dates', '日期', 'dates', f'<span class="ok">{when(c, True)}</span><span class="dn">{x(("这一季已经结束", "This season has ended"))}</span>')), (('年龄', 'Ages'), more('ages', '适合年龄', 'ages', x(c['age']).replace('Ages ', ''))), (('价格', 'Price'), more('price', '价格', 'price', x(c['price']))), (('城市', 'City'), f'<a href="{u(f"/{ck}/")}">{x(ct["name"])}</a>' if ct else x((c['c'], CN[c['c']]))), (('时间', 'Hours'), x(L['hours']))): p += f'<div><dt>{x(a)}</dt><dd>{b}</dd></div>' if b else ''
+    p += '</dl></section>'
+    if uk: q_ = wa(f'你好，我想了解{nm}的{uz}。', f'Hello, I would like to ask about {nm}: {both(uk, 1)}.'); p += f'<section class="ak ok"><div><h2>{x((f"想知道{uz}？", f"Want to know the {both(uk, 1)}?"))}</h2><p>{phr(("联系我们了解更多，我们帮你向营地问清楚。" if c["t"] != "lang" else "联系我们了解更多，我们帮你向学校问清楚。", f"Contact us to find out more. We will ask the {'school' if c['t'] == 'lang' else 'camp'} for you.")[0 if z else 1])}</p></div><div class="bt"><a class="go" href="{q_}" target="_blank" rel="noopener">{x(("用 WhatsApp 问", "Ask on WhatsApp"))}</a><a class="go o" href="#contact">{x(("微信问", "Ask on WeChat"))}</a></div></section>'
+    ph = [q for q in c['photos'] if q.get('src') and prep(q['src']) and q['src'] not in bad]
     p += f'<div class="pg n{len(ph)}">' + ''.join(f'<figure><div class="im">{pic(q["src"], "(max-width:759px) 82vw, 45vw", t((q.get("zh", ""), q.get("en", ""))))}</div><figcaption>{x((q.get("zh", ""), q.get("en", "")))}</figcaption></figure>' for q in ph) + '</div>' if ph else ''
     o = ''
     if L['suits']: o += row(('适合谁', 'Who it suits'), ul(L['suits']))
     if L['schedule']: o += row(('每天做什么', 'What the days look like'), ''.join(table(s) for s in L['schedule']))
     elif L['hl']: o += row(('详细安排', 'The details'), ul(L['hl']))
     fe = '<table class="fe"><tbody>' + ''.join(f'<tr><th scope="row">{x(a)}</th><td>{x(b)}</td></tr>' for a, b in L['fees']) + '</tbody></table>'
-    o += row(('费用包含什么', 'What the fee covers'), fe + '<div class="cols">' + ''.join(f'<div><h3>{x(h_)}</h3>{ul(v)}</div>' for h_, v in ((('包含', 'Included'), L['inc']), (('不包含', 'Not included'), L['exc'])) if v) + '</div>')
+    if L['fees'] or L['inc'] or L['exc']: o += row(('费用包含什么', 'What the fee covers'), (fe if L['fees'] else '') + '<div class="cols">' + ''.join(f'<div><h3>{x(h_)}</h3>{ul(v)}</div>' for h_, v in ((('包含', 'Included'), L['inc']), (('不包含', 'Not included'), L['exc'])) if v) + '</div>')
     if L['refund']: o += row(('退款规则', 'Refunds'), ul(L['refund']))
-    if c['addr'] or L['area']: o += row(('地址', 'Address'), f'<p>{x(L["area"])}</p>' + (f'<p{" lang=en" if z else ""}>{E(c["addr"])}</p>' if c['addr'] else f'<p>{x(("具体地址在报名后发给你。", "You get the exact address after booking."))}</p>'))
+    if (c['addr'] or L['area']) and c['c'] != '线上': o += row(('地址', 'Address'), f'<p>{x(L["area"])}</p>' + (f'<p{" lang=en" if z else ""}>{E(c["addr"])}</p>' if c['addr'] else f'<p>{x(("具体地址在报名后发给你。", "You get the exact address after booking."))}</p>'))
     if L['faq']: o += row(('家长常问', 'Parents ask'), ''.join(f'<h3>{x(q)}</h3><p>{x(a)}</p>' for q, a in L['faq']))
-    p += f'<section class="ac">{o}' + ('' if L['refund'] else f'<p class="nt">{x(("还想知道退款规则" + ("" if c["addr"] else "和具体地址") + "？我们向营地要到书面答复再给你。", "Want the refund rules" + ("" if c["addr"] else " or the exact address") + "? We will get them from the camp in writing."))} <a href="{m1}" target="_blank" rel="noopener">{x(("问我们", "Ask us"))}</a></p>') + '</section>'
-    near = lambda r: (r['c'] != c['c'], abs(r['lo'] - (c['lo'] or 0)) + abs(min(r['hi'], 18) - min(c['hi'] or 18, 18))); sim = sorted((r for r in PAGES.values() if r['n'] != n and live_(r) and r['t'] == c['t']), key=near)
+    p += f'<section class="ac">{o}' + ('' if L['refund'] else f'<p class="nt">{x(("还想知道退款规则" + ("" if c["addr"] or c["c"] == "线上" else "和具体地址") + "？我们向营地要到书面答复再给你。", "Want the refund rules" + ("" if c["addr"] or c["c"] == "线上" else " or the exact address") + "? We will get them from the camp in writing."))} <a href="{m1}" target="_blank" rel="noopener">{x(("问我们", "Ask us"))}</a></p>') + '</section>'
+    near = lambda r: (r['c'] != c['c'], r['lo'] is None, abs((r['lo'] or 0) - (c['lo'] or 0)) + abs(min(r['hi'] or 18, 18) - min(c['hi'] or 18, 18))); sim = sorted((r for r in PAGES.values() if r['n'] != n and live_(r) and r['t'] == c['t']), key=near)
     sim = (sim + sorted((r for r in PAGES.values() if r['n'] != n and live_(r) and r['t'] != c['t']), key=near))[:3]
     p += f'<section class="li"><h2>{x(("再看看这些", "Have a look at these too"))}</h2>{cards(sim)}<p style="margin-top:32px">' + (f'{x(("资料核对于", "Checked in"))} {month(c["checked"])}{x(("。", ". "))}' if re.match(r'20\d\d-\d\d', c['checked']) else '') + f'{x(("日期、价格和名额以营地最新公布为准。", "The camp’s latest notice decides dates, prices and places."))}</p></section></main>'
     write(path, p + footer(m1) + bar(m1, m2) + END)

@@ -31,11 +31,17 @@ window.SEPages = (() => {
     if (!nm(c, "zh")) m.push("中文名称"); if (!nm(c, "en") || CJK.test(nm(c, "en"))) m.push("英文名称");
     if (!SLUG.test(p.slug || "") || /20\d\d/.test(p.slug)) m.push("网页地址"); else if (camps.some((o) => o.id !== c.id && (o.page || {}).slug === p.slug)) m.push("网页地址（和别的营重复）");
     if (!p.city || !(CITY[p.city] || p.city_en)) m.push("城市");
-    if (!c.start_date && p.type !== "stay") m.push("开始日期");
-    if (p.age_min === undefined || p.age_min === null || p.age_min === "") m.push("最小年龄");
-    if (!/\d/.test(pr(c, "zh"))) m.push("中文价格"); if (!/\d/.test(pr(c, "en")) || CJK.test(pr(c, "en"))) m.push("英文价格");
     return m;
   }
+  // not needed for a page: the page says "contact us" there
+  function asks(c) {
+    const p = c.page || {}, m = [], no = p.age_min === undefined || p.age_min === null || p.age_min === "", a = [text(c, "zh", "age") || c.ages || "", text(c, "en", "age") || (c.en || {}).ages || ""];
+    if (!c.start_date && p.type !== "stay") m.push("日期");
+    if (no && (a[0].includes("请问") || !(a[0] && a[1]))) m.push("年龄");
+    if (!/\d/.test(pr(c, "zh")) || !/\d/.test(pr(c, "en")) || CJK.test(pr(c, "en"))) m.push("价格");
+    return m;
+  }
+  const askText = (m) => m.length ? `${m.join("、")}还没填，网页上会写「联系我们了解更多」` : "";
 
   // ---------- what is on the website now ----------
   async function site() {
@@ -57,7 +63,8 @@ window.SEPages = (() => {
   }
   function line(c, camps) {
     const m = missing(c, camps), url = web && web.pages[c.id];
-    return m.length ? `<div class="pg no">没有网页，还缺：${esc(m.join("、"))}</div>` : url ? `<div class="pg"><a href="${esc(web.base + url)}" target="_blank">看网页</a>　<a href="${esc(web.base + "/en" + url)}" target="_blank">看英文网页</a></div>` : `<div class="pg">资料齐了，发布后就有网页</div>`;
+    const k = askText(asks(c)), t = k ? `<div class="pg">${esc(k)}</div>` : "";
+    return m.length ? `<div class="pg no">没有网页，还缺：${esc(m.join("、"))}</div>` : url ? `<div class="pg"><a href="${esc(web.base + url)}" target="_blank">看网页</a>　<a href="${esc(web.base + "/en" + url)}" target="_blank">看英文网页</a></div>${t}` : `<div class="pg">发布后就有网页</div>${t}`;
   }
 
   // ---------- the form ----------
@@ -102,6 +109,7 @@ window.SEPages = (() => {
     if (auto) { let s = slugOf($("#p-en-name").value); if (s && isOld(cur, s)) { const c = $("#pCity").value, e = slugOf(CITY[c] || $("#pCityEn").value || ""); if (e && !s.includes(e)) s = `${s}-${e}`; } $("#pSlug").value = s; }
     read(); $("#pSlugV").textContent = P.slug;
     const m = missing({ ...cur, title: "", price: "", en: {}, page: P, start_date: $("#fStart").value }), w = [], n = $("#need");
+    const k = askText(asks({ ...cur, title: "", price: "", ages: "", en: {}, page: P, start_date: $("#fStart").value })); if (k) w.push(k);
     if (!P.photo) w.push("没有照片，会用纯色封面");
     if (P.age_max !== null && P.age_min !== null && P.age_max < P.age_min) m.push("最大年龄比最小年龄小");
     const gap = TEXT.filter(([k]) => !P.zh[k] !== !P.en[k]).map((q) => q[1]); if (gap.length) w.push(`只填了一种语言：${gap.join("、")}`);

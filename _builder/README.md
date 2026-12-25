@@ -2,7 +2,7 @@
 
 One camp list in the admin, every page made from it: camps, cities, types, guides, homepage, sitemap, in Chinese and English.
 
-**Add or change a camp:** admin → 新增营期 or 编辑 → fill in both languages → 保存 → 发布网站. A camp with missing dates, ages or price gets no page; the admin says what is missing.
+**Add or change a camp:** admin → 新增营期 or 编辑 → fill in both languages → 保存 → 发布网站. A page needs a name in both languages, a city and an address. When dates, ages or price are missing, the page says "contact us to find out more" there, with WhatsApp and WeChat buttons; fill them in later and publish again.
 
 **What happens after Publish:** the camp list is copied as it is at that moment (`se_publish`). A robot on GitHub (`pages.yml`) looks every 15 minutes, builds the pages from that copy, checks them, and puts them online. If a check fails, the website stays as it was.
 
@@ -22,3 +22,5 @@ One camp list in the admin, every page made from it: camps, cities, types, guide
 
 Bring back an earlier version: `insert into se_publish (data) select data from se_publish where id = <number>;`
 GitHub pauses the timer after 60 days without any change in the repository; pressing Run in Actions wakes it up.
+
+**Back to the old website (before 25 Dec 2026):** the GitHub tag `before-new-site` holds it. Switch off the `pages` robot in GitHub Actions first, or it builds the new pages again.
